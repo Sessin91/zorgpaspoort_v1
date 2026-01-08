@@ -19,7 +19,7 @@
     <frontend>
       <mobile>
         <framework>React Native of Flutter</framework>
-        <local_db>WatermelonDB of SQLite (Local-First)</local_db>
+        <local_db>PostgreSQL 15+</local_db>
         <purpose>Professional en Validator flows</purpose>
       </mobile>
       <web>
