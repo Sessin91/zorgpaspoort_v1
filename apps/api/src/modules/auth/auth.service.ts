@@ -2,18 +2,20 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
-  BadRequestException,
-} from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan } from 'typeorm';
-import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcrypt';
-import { v4 as uuidv4 } from 'uuid';
-import { Identity, IdentityType } from '../../database/entities/identity.entity';
-import { DeviceSession } from '../../database/entities/device-session.entity';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+} from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { ConfigService } from "@nestjs/config";
+import * as bcrypt from "bcrypt";
+import { v4 as uuidv4 } from "uuid";
+import {
+  Identity,
+  IdentityType,
+} from "../../database/entities/identity.entity";
+import { DeviceSession } from "../../database/entities/device-session.entity";
+import { RegisterDto } from "./dto/register.dto";
+import { LoginDto } from "./dto/login.dto";
 
 const MAX_SESSIONS = 3;
 const SALT_ROUNDS = 10;
@@ -35,7 +37,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictException('Email already registered');
+      throw new ConflictException("Email already registered");
     }
 
     const passwordHash = await bcrypt.hash(registerDto.password, SALT_ROUNDS);
@@ -43,7 +45,7 @@ export class AuthService {
     const identity = this.identityRepository.create({
       email: registerDto.email,
       passwordHash,
-      displayName: registerDto.displayName || registerDto.email.split('@')[0],
+      displayName: registerDto.displayName || registerDto.email.split("@")[0],
       type: IdentityType.PROFESSIONAL,
       contextJson: {},
     });
@@ -51,7 +53,7 @@ export class AuthService {
     await this.identityRepository.save(identity);
 
     return {
-      message: 'Registration successful',
+      message: "Registration successful",
       userId: identity.id,
     };
   }
@@ -62,7 +64,7 @@ export class AuthService {
     });
 
     if (!identity) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -71,7 +73,7 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException("Invalid credentials");
     }
 
     // Enforce max 3 devices (FIFO)
@@ -105,11 +107,11 @@ export class AuthService {
 
     const session = await this.sessionRepository.findOne({
       where: { refreshTokenHash },
-      relations: ['identity'],
+      relations: ["identity"],
     });
 
     if (!session) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException("Invalid refresh token");
     }
 
     // Generate new tokens
@@ -126,27 +128,28 @@ export class AuthService {
     };
   }
 
-  async logout(userId: string, authHeader: string) {
+  async logout(userId: string, _authHeader: string) {
     // Extract token and find session to delete
     // For simplicity, delete all sessions for this user from this request
-    // In production, you'd want to identify the specific session
-    const token = authHeader?.replace('Bearer ', '');
+    // In production, you'd want to identify the specific session by the token
 
-    // Delete the current session
+    // Delete all sessions for this user
     // In a full implementation, you'd identify the session by the refresh token
     await this.sessionRepository.delete({ identityId: userId });
 
-    return { message: 'Logout successful' };
+    return { message: "Logout successful" };
   }
 
-  async generateReAuthToken(userId: string): Promise<{ reAuthToken: string; expiresIn: number }> {
+  async generateReAuthToken(
+    userId: string,
+  ): Promise<{ reAuthToken: string; expiresIn: number }> {
     const payload = {
       sub: userId,
-      type: 're-auth',
+      type: "re-auth",
       iat: Math.floor(Date.now() / 1000),
     };
 
-    const reAuthToken = this.jwtService.sign(payload, { expiresIn: '30s' });
+    const reAuthToken = this.jwtService.sign(payload, { expiresIn: "30s" });
 
     return {
       reAuthToken,
@@ -157,7 +160,7 @@ export class AuthService {
   async validateReAuthToken(token: string): Promise<boolean> {
     try {
       const payload = this.jwtService.verify(token);
-      return payload.type === 're-auth';
+      return payload.type === "re-auth";
     } catch {
       return false;
     }
@@ -170,14 +173,14 @@ export class AuthService {
 
     // Always return success to prevent email enumeration
     if (!identity) {
-      return { message: 'If the email exists, a reset link has been sent' };
+      return { message: "If the email exists, a reset link has been sent" };
     }
 
     // In production, generate reset token and send email
     // const resetToken = uuidv4();
     // await this.emailService.sendPasswordResetEmail(email, resetToken);
 
-    return { message: 'If the email exists, a reset link has been sent' };
+    return { message: "If the email exists, a reset link has been sent" };
   }
 
   private async generateTokens(identity: Identity) {
@@ -217,7 +220,7 @@ export class AuthService {
   private async enforceMaxSessions(identityId: string) {
     const sessions = await this.sessionRepository.find({
       where: { identityId },
-      order: { createdAt: 'ASC' },
+      order: { createdAt: "ASC" },
     });
 
     if (sessions.length >= MAX_SESSIONS) {

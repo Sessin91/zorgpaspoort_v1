@@ -5,27 +5,32 @@ import {
   CreateDateColumn,
   ManyToOne,
   JoinColumn,
-} from 'typeorm';
-import { Organization } from './organization.entity';
+} from "typeorm";
+import { Organization } from "./organization.entity";
 
-@Entity('function_profiles')
+@Entity("function_profiles")
 export class FunctionProfile {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: 'organization_id' })
+  @Column({ name: "organization_id" })
   organizationId: string;
 
   @Column()
   name: string;
 
-  @Column({ name: 'required_competences', type: 'uuid', array: true, default: [] })
+  @Column({
+    name: "required_competences",
+    type: "uuid",
+    array: true,
+    default: [],
+  })
   requiredCompetences: string[];
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: "created_at" })
   createdAt: Date;
 
-  @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id' })
+  @ManyToOne(() => Organization, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "organization_id" })
   organization: Organization;
 }

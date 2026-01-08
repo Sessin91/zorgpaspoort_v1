@@ -3,16 +3,19 @@ import {
   NotFoundException,
   ForbiddenException,
   UnauthorizedException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 import {
   EvidenceLedger,
   EvidenceType,
   EvidenceStatus,
-} from '../../database/entities/evidence-ledger.entity';
-import { CompetenceState, CompetenceStatus } from '../../database/entities/competence-state.entity';
-import { AuthService } from '../auth/auth.service';
+} from "../../database/entities/evidence-ledger.entity";
+import {
+  CompetenceState,
+  CompetenceStatus,
+} from "../../database/entities/competence-state.entity";
+import { AuthService } from "../auth/auth.service";
 
 @Injectable()
 export class ValidationService {
@@ -38,26 +41,28 @@ export class ValidationService {
 
     // Get pending evidence for those competences
     return this.evidenceRepository
-      .createQueryBuilder('evidence')
-      .where('evidence.status = :status', { status: EvidenceStatus.PENDING_PEER })
-      .andWhere('evidence.definitionId IN (:...definitionIds)', {
+      .createQueryBuilder("evidence")
+      .where("evidence.status = :status", {
+        status: EvidenceStatus.PENDING_PEER,
+      })
+      .andWhere("evidence.definitionId IN (:...definitionIds)", {
         definitionIds: validatorDefinitionIds,
       })
-      .andWhere('evidence.identityId != :validatorId', { validatorId })
-      .leftJoinAndSelect('evidence.definition', 'definition')
-      .leftJoinAndSelect('evidence.identity', 'identity')
-      .orderBy('evidence.recordedAt', 'ASC')
+      .andWhere("evidence.identityId != :validatorId", { validatorId })
+      .leftJoinAndSelect("evidence.definition", "definition")
+      .leftJoinAndSelect("evidence.identity", "identity")
+      .orderBy("evidence.recordedAt", "ASC")
       .getMany();
   }
 
   async getValidationDetails(evidenceId: string, validatorId: string) {
     const evidence = await this.evidenceRepository.findOne({
       where: { id: evidenceId },
-      relations: ['definition', 'identity'],
+      relations: ["definition", "identity"],
     });
 
     if (!evidence) {
-      throw new NotFoundException('Evidence not found');
+      throw new NotFoundException("Evidence not found");
     }
 
     // Check eligibility
@@ -72,14 +77,17 @@ export class ValidationService {
   async submitVerdict(
     evidenceId: string,
     validatorId: string,
-    status: 'APPROVED' | 'REJECTED',
+    status: "APPROVED" | "REJECTED",
     reAuthToken: string,
     comment?: string,
   ) {
     // Verify re-auth token (30s validity)
-    const isValidReAuth = await this.authService.validateReAuthToken(reAuthToken);
+    const isValidReAuth =
+      await this.authService.validateReAuthToken(reAuthToken);
     if (!isValidReAuth) {
-      throw new UnauthorizedException('Re-authentication token invalid or expired');
+      throw new UnauthorizedException(
+        "Re-authentication token invalid or expired",
+      );
     }
 
     const evidence = await this.evidenceRepository.findOne({
@@ -87,7 +95,9 @@ export class ValidationService {
     });
 
     if (!evidence) {
-      throw new NotFoundException('Evidence not found or not pending validation');
+      throw new NotFoundException(
+        "Evidence not found or not pending validation",
+      );
     }
 
     // Check eligibility
@@ -95,7 +105,7 @@ export class ValidationService {
 
     // Cannot validate own evidence
     if (evidence.identityId === validatorId) {
-      throw new ForbiddenException('Cannot validate your own evidence');
+      throw new ForbiddenException("Cannot validate your own evidence");
     }
 
     // Create peer verification record
@@ -111,20 +121,29 @@ export class ValidationService {
         validatedAt: new Date().toISOString(),
       },
       contextJson: evidence.contextJson,
-      status: status === 'APPROVED' ? EvidenceStatus.APPROVED : EvidenceStatus.REJECTED,
+      status:
+        status === "APPROVED"
+          ? EvidenceStatus.APPROVED
+          : EvidenceStatus.REJECTED,
     });
 
     await this.evidenceRepository.save(peerVerification);
 
     // Update original evidence status
     await this.evidenceRepository.update(evidenceId, {
-      status: status === 'APPROVED' ? EvidenceStatus.APPROVED : EvidenceStatus.REJECTED,
+      status:
+        status === "APPROVED"
+          ? EvidenceStatus.APPROVED
+          : EvidenceStatus.REJECTED,
       validatorId,
     });
 
     // Update competence state if approved
-    if (status === 'APPROVED') {
-      await this.updateCompetenceState(evidence.identityId, evidence.definitionId);
+    if (status === "APPROVED") {
+      await this.updateCompetenceState(
+        evidence.identityId,
+        evidence.definitionId,
+      );
     }
 
     return {
@@ -144,12 +163,15 @@ export class ValidationService {
 
     if (!validatorState) {
       throw new ForbiddenException(
-        'You are not eligible to validate this competence. You must hold a valid certification for this competence.',
+        "You are not eligible to validate this competence. You must hold a valid certification for this competence.",
       );
     }
   }
 
-  private async updateCompetenceState(identityId: string, definitionId: string) {
+  private async updateCompetenceState(
+    identityId: string,
+    definitionId: string,
+  ) {
     // Get the latest approved evidence
     const latestEvidence = await this.evidenceRepository.findOne({
       where: {
@@ -157,14 +179,16 @@ export class ValidationService {
         definitionId,
         status: EvidenceStatus.APPROVED,
       },
-      relations: ['definition'],
-      order: { recordedAt: 'DESC' },
+      relations: ["definition"],
+      order: { recordedAt: "DESC" },
     });
 
     if (!latestEvidence) return;
 
     const validUntil = new Date(latestEvidence.recordedAt);
-    validUntil.setDate(validUntil.getDate() + (latestEvidence.definition?.expiryDays || 365));
+    validUntil.setDate(
+      validUntil.getDate() + (latestEvidence.definition?.expiryDays || 365),
+    );
 
     await this.stateRepository.upsert(
       {
@@ -174,7 +198,7 @@ export class ValidationService {
         validUntil,
         lastEvidenceId: latestEvidence.id,
       },
-      ['identityId', 'definitionId'],
+      ["identityId", "definitionId"],
     );
   }
 }

@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThan, IsNull } from 'typeorm';
-import * as crypto from 'crypto';
-import { Identity } from '../../database/entities/identity.entity';
-import { ShareLink } from '../../database/entities/share-link.entity';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository, MoreThan, IsNull } from "typeorm";
+import * as crypto from "crypto";
+import { Identity } from "../../database/entities/identity.entity";
+import { ShareLink } from "../../database/entities/share-link.entity";
 
 @Injectable()
 export class IdentityService {
@@ -20,7 +20,7 @@ export class IdentityService {
     });
 
     if (!identity) {
-      throw new NotFoundException('Identity not found');
+      throw new NotFoundException("Identity not found");
     }
 
     return {
@@ -40,7 +40,7 @@ export class IdentityService {
     });
 
     if (!identity) {
-      throw new NotFoundException('Identity not found');
+      throw new NotFoundException("Identity not found");
     }
 
     if (updateDto.displayName) {
@@ -48,13 +48,16 @@ export class IdentityService {
     }
 
     if (updateDto.contextJson) {
-      identity.contextJson = { ...identity.contextJson, ...updateDto.contextJson };
+      identity.contextJson = {
+        ...identity.contextJson,
+        ...updateDto.contextJson,
+      };
     }
 
     await this.identityRepository.save(identity);
 
     return {
-      message: 'Profile updated successfully',
+      message: "Profile updated successfully",
       identity: {
         id: identity.id,
         displayName: identity.displayName,
@@ -65,8 +68,8 @@ export class IdentityService {
   }
 
   async createShareLink(identityId: string, shareDto: any) {
-    const token = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const token = crypto.randomBytes(32).toString("hex");
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + (shareDto.validityHours || 24));
@@ -88,7 +91,7 @@ export class IdentityService {
   }
 
   async validateShareLink(token: string) {
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
     const shareLink = await this.shareLinkRepository.findOne({
       where: {
@@ -96,11 +99,11 @@ export class IdentityService {
         expiresAt: MoreThan(new Date()),
         revokedAt: IsNull(),
       },
-      relations: ['identity'],
+      relations: ["identity"],
     });
 
     if (!shareLink) {
-      throw new NotFoundException('Invalid or expired share link');
+      throw new NotFoundException("Invalid or expired share link");
     }
 
     return {
@@ -110,14 +113,14 @@ export class IdentityService {
     };
   }
 
-  async getPublicProfile(targetId: string, requesterId: string) {
+  async getPublicProfile(targetId: string, _requesterId: string) {
     // TODO: Implement consent check
     const identity = await this.identityRepository.findOne({
       where: { id: targetId },
     });
 
     if (!identity) {
-      throw new NotFoundException('Identity not found');
+      throw new NotFoundException("Identity not found");
     }
 
     // For now, return limited public info
@@ -134,12 +137,12 @@ export class IdentityService {
     });
 
     if (!shareLink) {
-      throw new NotFoundException('Share link not found');
+      throw new NotFoundException("Share link not found");
     }
 
     shareLink.revokedAt = new Date();
     await this.shareLinkRepository.save(shareLink);
 
-    return { message: 'Share link revoked' };
+    return { message: "Share link revoked" };
   }
 }

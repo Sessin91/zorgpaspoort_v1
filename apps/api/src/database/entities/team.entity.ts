@@ -6,26 +6,26 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
-} from 'typeorm';
-import { Organization } from './organization.entity';
-import { OrgMembership } from './org-membership.entity';
+} from "typeorm";
+import { Organization } from "./organization.entity";
+import { OrgMembership } from "./org-membership.entity";
 
-@Entity('teams')
+@Entity("teams")
 export class Team {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: 'organization_id' })
+  @Column({ name: "organization_id" })
   organizationId: string;
 
   @Column()
   name: string;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: "created_at" })
   createdAt: Date;
 
-  @ManyToOne(() => Organization, (org) => org.teams, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id' })
+  @ManyToOne(() => Organization, (org) => org.teams, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "organization_id" })
   organization: Organization;
 
   @OneToMany(() => OrgMembership, (membership) => membership.team)

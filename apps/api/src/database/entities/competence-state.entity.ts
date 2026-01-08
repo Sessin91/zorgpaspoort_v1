@@ -6,16 +6,16 @@ import {
   JoinColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
-import { Identity } from './identity.entity';
-import { CompetenceDefinition } from './competence-definition.entity';
-import { EvidenceLedger } from './evidence-ledger.entity';
+} from "typeorm";
+import { Identity } from "./identity.entity";
+import { CompetenceDefinition } from "./competence-definition.entity";
+import { EvidenceLedger } from "./evidence-ledger.entity";
 
 export enum CompetenceStatus {
-  VALID = 'VALID',
-  EXPIRED = 'EXPIRED',
-  PENDING = 'PENDING',
-  REVOKED = 'REVOKED',
+  VALID = "VALID",
+  EXPIRED = "EXPIRED",
+  PENDING = "PENDING",
+  REVOKED = "REVOKED",
 }
 
 /**
@@ -23,43 +23,43 @@ export enum CompetenceStatus {
  *
  * This table is updated by triggers on evidence_ledger inserts.
  */
-@Entity('competence_states')
-@Unique(['identityId', 'definitionId'])
+@Entity("competence_states")
+@Unique(["identityId", "definitionId"])
 export class CompetenceState {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: 'identity_id' })
+  @Column({ name: "identity_id" })
   identityId: string;
 
-  @Column({ name: 'definition_id' })
+  @Column({ name: "definition_id" })
   definitionId: string;
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: CompetenceStatus,
     default: CompetenceStatus.PENDING,
   })
   status: CompetenceStatus;
 
-  @Column({ name: 'valid_until', type: 'date', nullable: true })
+  @Column({ name: "valid_until", type: "date", nullable: true })
   validUntil: Date;
 
-  @Column({ name: 'last_evidence_id', nullable: true })
+  @Column({ name: "last_evidence_id", nullable: true })
   lastEvidenceId: string;
 
-  @UpdateDateColumn({ name: 'last_updated' })
+  @UpdateDateColumn({ name: "last_updated" })
   lastUpdated: Date;
 
   @ManyToOne(() => Identity)
-  @JoinColumn({ name: 'identity_id' })
+  @JoinColumn({ name: "identity_id" })
   identity: Identity;
 
   @ManyToOne(() => CompetenceDefinition)
-  @JoinColumn({ name: 'definition_id' })
+  @JoinColumn({ name: "definition_id" })
   definition: CompetenceDefinition;
 
   @ManyToOne(() => EvidenceLedger)
-  @JoinColumn({ name: 'last_evidence_id' })
+  @JoinColumn({ name: "last_evidence_id" })
   lastEvidence: EvidenceLedger;
 }

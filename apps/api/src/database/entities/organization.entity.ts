@@ -4,25 +4,25 @@ import {
   Column,
   CreateDateColumn,
   OneToMany,
-} from 'typeorm';
-import { Team } from './team.entity';
-import { OrgMembership } from './org-membership.entity';
+} from "typeorm";
+import { Team } from "./team.entity";
+import { OrgMembership } from "./org-membership.entity";
 
-@Entity('organizations')
+@Entity("organizations")
 export class Organization {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
   @Column()
   name: string;
 
-  @Column({ name: 'sector_code' })
+  @Column({ name: "sector_code" })
   sectorCode: string;
 
-  @Column({ type: 'jsonb', default: {} })
+  @Column({ type: "jsonb", default: {} })
   config: Record<string, any>;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: "created_at" })
   createdAt: Date;
 
   @OneToMany(() => Team, (team) => team.organization)

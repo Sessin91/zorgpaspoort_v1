@@ -1,11 +1,18 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Organization } from '../../database/entities/organization.entity';
-import { Team } from '../../database/entities/team.entity';
-import { OrgMembership, OrgRole, ValidatorLevel } from '../../database/entities/org-membership.entity';
-import { FunctionProfile } from '../../database/entities/function-profile.entity';
-import { Identity, IdentityType } from '../../database/entities/identity.entity';
+import { Injectable, ForbiddenException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { Organization } from "../../database/entities/organization.entity";
+import { Team } from "../../database/entities/team.entity";
+import {
+  OrgMembership,
+  OrgRole,
+  ValidatorLevel,
+} from "../../database/entities/org-membership.entity";
+import { FunctionProfile } from "../../database/entities/function-profile.entity";
+import {
+  Identity,
+  IdentityType,
+} from "../../database/entities/identity.entity";
 
 @Injectable()
 export class OrganizationService {
@@ -25,7 +32,7 @@ export class OrganizationService {
   async create(userId: string, createDto: any) {
     const organization = this.orgRepository.create({
       name: createDto.name,
-      sectorCode: createDto.sectorCode || 'ZORG',
+      sectorCode: createDto.sectorCode || "ZORG",
       config: createDto.config || {},
     });
 
@@ -43,7 +50,9 @@ export class OrganizationService {
     await this.membershipRepository.save(membership);
 
     // Update identity type to ORG_ADMIN
-    await this.identityRepository.update(userId, { type: IdentityType.ORG_ADMIN });
+    await this.identityRepository.update(userId, {
+      type: IdentityType.ORG_ADMIN,
+    });
 
     return { organization, membership };
   }
@@ -51,7 +60,7 @@ export class OrganizationService {
   async getByUser(userId: string) {
     const memberships = await this.membershipRepository.find({
       where: { identityId: userId },
-      relations: ['organization'],
+      relations: ["organization"],
     });
 
     return memberships.map((m) => ({
@@ -66,7 +75,7 @@ export class OrganizationService {
 
     return this.orgRepository.findOne({
       where: { id: orgId },
-      relations: ['teams'],
+      relations: ["teams"],
     });
   }
 
@@ -86,7 +95,7 @@ export class OrganizationService {
 
     return this.membershipRepository.find({
       where: { organizationId: orgId },
-      relations: ['identity', 'team'],
+      relations: ["identity", "team"],
     });
   }
 
@@ -96,7 +105,7 @@ export class OrganizationService {
     // In production, send email invite
     // For now, create pending membership
     return {
-      message: 'Invite sent',
+      message: "Invite sent",
       email: inviteDto.email,
     };
   }
@@ -113,7 +122,7 @@ export class OrganizationService {
 
     await this.membershipRepository.save(membership);
 
-    return { message: 'Invite accepted', membership };
+    return { message: "Invite accepted", membership };
   }
 
   async removeMember(orgId: string, memberId: string, adminId: string) {
@@ -124,7 +133,7 @@ export class OrganizationService {
       organizationId: orgId,
     });
 
-    return { message: 'Member removed' };
+    return { message: "Member removed" };
   }
 
   // Teams
@@ -149,7 +158,12 @@ export class OrganizationService {
     });
   }
 
-  async updateTeam(orgId: string, teamId: string, userId: string, updateDto: any) {
+  async updateTeam(
+    orgId: string,
+    teamId: string,
+    userId: string,
+    updateDto: any,
+  ) {
     await this.checkAdminRole(orgId, userId);
 
     await this.teamRepository.update(
@@ -165,7 +179,7 @@ export class OrganizationService {
 
     await this.teamRepository.delete({ id: teamId, organizationId: orgId });
 
-    return { message: 'Team deleted' };
+    return { message: "Team deleted" };
   }
 
   // Function Profiles
@@ -191,7 +205,12 @@ export class OrganizationService {
     });
   }
 
-  async updateFunctionProfile(orgId: string, profileId: string, userId: string, updateDto: any) {
+  async updateFunctionProfile(
+    orgId: string,
+    profileId: string,
+    userId: string,
+    updateDto: any,
+  ) {
     await this.checkAdminRole(orgId, userId);
 
     await this.profileRepository.update(
@@ -205,20 +224,32 @@ export class OrganizationService {
     return this.profileRepository.findOne({ where: { id: profileId } });
   }
 
-  async deleteFunctionProfile(orgId: string, profileId: string, userId: string) {
+  async deleteFunctionProfile(
+    orgId: string,
+    profileId: string,
+    userId: string,
+  ) {
     await this.checkAdminRole(orgId, userId);
 
-    await this.profileRepository.delete({ id: profileId, organizationId: orgId });
+    await this.profileRepository.delete({
+      id: profileId,
+      organizationId: orgId,
+    });
 
-    return { message: 'Profile deleted' };
+    return { message: "Profile deleted" };
   }
 
-  async assignToProfile(orgId: string, profileId: string, adminId: string, assignDto: any) {
+  async assignToProfile(
+    orgId: string,
+    profileId: string,
+    adminId: string,
+    assignDto: any,
+  ) {
     await this.checkAdminRole(orgId, adminId);
 
     // In production, create profile_assignment record
     return {
-      message: 'User assigned to profile',
+      message: "User assigned to profile",
       profileId,
       identityId: assignDto.identityId,
     };
@@ -231,7 +262,7 @@ export class OrganizationService {
     });
 
     if (!membership) {
-      throw new ForbiddenException('Not a member of this organization');
+      throw new ForbiddenException("Not a member of this organization");
     }
 
     return membership;
@@ -241,7 +272,7 @@ export class OrganizationService {
     const membership = await this.checkMembership(orgId, userId);
 
     if (membership.role !== OrgRole.ADMIN) {
-      throw new ForbiddenException('Admin role required');
+      throw new ForbiddenException("Admin role required");
     }
 
     return membership;

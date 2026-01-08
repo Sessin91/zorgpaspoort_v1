@@ -1,0 +1,7 @@
+{
+  "category": "enhancement",
+  "description": "Implement a persistent indicator showing when evidence entries are syncing between local-first storage and remote systems. Include clear states for 'synced', 'syncing', 'offline', and 'sync failed' with retry options.\n\n**Rationale:** The local-first architecture means users may not know if their competence evidence has been successfully recorded. Uncertainty about sync status could lead to duplicate entries or lost data anxiety, especially critical in healthcare contexts where evidence matters legally.",
+  "title": "Add visual feedback for ledger sync status",
+  "status": "backlog",
+  "id": "feature-1767901725210-1mnb1i9eu"
+}

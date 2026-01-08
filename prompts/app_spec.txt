@@ -1,0 +1,732 @@
+<project_specification>
+  <project_name>Het ZorgPaspoort</project_name>
+  <internal_codename>Universal Competence Ledger</internal_codename>
+
+  <overview>
+    Een Decentraal Competentie Validatie Systeem (SaaS) dat het probleem oplost dat papieren diploma's en statische PDF's geen garantie bieden voor actuele bekwaamheid in de zorg. Het systeem bouwt een levend, digitaal portfolio waarbij elke medische handeling een verifieerbaar datapunt is met een verloopdatum. De architectuur is sector-agnostisch ("Bouw voor de Zorg, Architectuur voor de Wereld") - dezelfde engine kan later voor Luchtvaart, Bouw, of andere sectoren gebruikt worden door alleen JSON-configuratie te wijzigen.
+  </overview>
+
+  <core_principles>
+    <principle name="User-Centric Ownership">De professional bezit zijn eigen data, niet de organisatie. Een ZZP'er die voor 3 ziekenhuizen werkt, behoudt zijn portfolio als één ziekenhuis stopt.</principle>
+    <principle name="Append-Only Ledger">De evidence_ledger is de juridische waarheid. Geen UPDATE of DELETE mogelijk. Fouten worden gecorrigeerd met REVOCATION records.</principle>
+    <principle name="Sector-Agnostic">Geen hardcoded zorg-termen in de core. Alles is configureerbaar via JSON (context_json, validation_logic).</principle>
+    <principle name="Local-First">Offline support is een architectuurkeuze, geen afterthought. Zorgverleners werken in kelders en liften zonder 4G.</principle>
+    <principle name="Config Injection Test">Een nieuwe sector (bv. Luchtvaart) moet injecteerbaar zijn zonder backend of mobile app te herdeployen.</principle>
+  </core_principles>
+
+  <technology_stack>
+    <monorepo>TurboRepo of Nx</monorepo>
+    <frontend>
+      <mobile>
+        <framework>React Native of Flutter</framework>
+        <local_db>WatermelonDB of SQLite (Local-First)</local_db>
+        <purpose>Professional en Validator flows</purpose>
+      </mobile>
+      <web>
+        <framework>React 18</framework>
+        <build_tool>Vite</build_tool>
+        <state_management>TanStack Query (React Query)</state_management>
+        <client_generation>Orval (auto-generated hooks from OpenAPI)</client_generation>
+        <purpose>Organization Admin Dashboard</purpose>
+      </web>
+    </frontend>
+    <backend>
+      <runtime>Node.js</runtime>
+      <framework>NestJS (strict modular architecture)</framework>
+      <orm>TypeORM (Data Mapper pattern, QueryRunner for transactions)</orm>
+      <api_spec>@nestjs/swagger → OpenAPI auto-generation</api_spec>
+      <realtime>WebSocket gateway (for async AI results)</realtime>
+    </backend>
+    <database>
+      <engine>PostgreSQL 15+</engine>
+      <management_ui>pgAdmin 4 (Docker service, port 5050)</management_ui>
+      <migrations>TypeORM Migrations (timestamped, auto-generated)</migrations>
+      <multi_tenancy>Single database with Row-Level Security (RLS)</multi_tenancy>
+    </database>
+    <infrastructure>
+      <containerization>Docker Compose</containerization>
+      <services>postgres, pgadmin, api</services>
+    </infrastructure>
+  </technology_stack>
+
+  <feature_count>102</feature_count>
+
+  <user_personas>
+    <persona name="De Professional" interface="Mobile App">
+      <type>User</type>
+      <goal>Registreren van handelingen, beheren portfolio, delen van profiel</goal>
+      <key_flows>Onboarding, Evidence Upload, Dashboard, Profile Sharing, Org Koppeling</key_flows>
+    </persona>
+    <persona name="De Validator" interface="In-App Module / AI Agent">
+      <type>Peer / AI</type>
+      <goal>Beoordelen van claims (Collega's die elkaar aftekenen)</goal>
+      <key_flows>Pending Queue, Review Detail, Approve/Reject met Re-auth</key_flows>
+    </persona>
+    <persona name="De Organisatie" interface="Web Dashboard">
+      <type>Admin</type>
+      <goal>Inzicht in compliance (Wie mag wat doen?), team dashboards</goal>
+      <key_flows>Team Overzicht, Compliance Matrix, Function Profiles, Invites</key_flows>
+    </persona>
+  </user_personas>
+
+  <security_and_access_control>
+    <user_roles>
+      <role name="PROFESSIONAL">
+        <permissions>
+          - Eigen profiel beheren
+          - Evidence uploaden
+          - Peer-review aanvragen
+          - Profiel delen via QR/link
+          - Organisatie-invites accepteren
+        </permissions>
+      </role>
+      <role name="VALIDATOR (MENTOR/SENIOR)">
+        <permissions>
+          - Alle PROFESSIONAL rechten
+          - Pending validations bekijken
+          - Claims goedkeuren/afwijzen (met re-auth)
+          - Alleen voor competenties die zelf VALID zijn
+        </permissions>
+        <eligibility>Must have VALID status for the competence AND validator_level >= MENTOR</eligibility>
+      </role>
+      <role name="ORG_ADMIN">
+        <permissions>
+          - Team members bekijken
+          - Compliance dashboard inzien
+          - Function profiles beheren
+          - Invites versturen
+          - Competence definitions beheren (voor eigen org)
+        </permissions>
+        <protected_routes>
+          - /admin/*
+          - /dashboard/compliance
+          - /settings/org
+        </protected_routes>
+      </role>
+      <role name="SYSTEM_AGENT (AI)">
+        <permissions>
+          - OCR extraction uitvoeren
+          - Fraud detection (hash duplicate check)
+          - Auto-approve voor LOW risk (ai_automation_allowed = true)
+          - Flag voor menselijke review bij HIGH risk
+        </permissions>
+      </role>
+    </user_roles>
+    <authentication>
+      <method>JWT + Refresh Token</method>
+      <biometric_challenge>Required for peer validation (30s validity window)</biometric_challenge>
+      <session_management>Max 3 active devices, FIFO revocation on 4th login</session_management>
+      <password_requirements>Standard complexity (min 8 chars, mixed case, number)</password_requirements>
+    </authentication>
+    <sensitive_operations>
+      - Peer validation requires re-authentication (PIN/Biometric)
+      - Evidence revocation requires confirmation
+      - Profile sharing generates time-bound signed URLs
+    </sensitive_operations>
+    <data_integrity>
+      <hash_verification>Server-side SHA-256 calculation mandatory, client hash in X-File-Hash header for mismatch detection</hash_verification>
+      <duplicate_detection>Hash exists for same user = idempotent return, Hash exists for different user = FRAUD ALERT</duplicate_detection>
+      <immutability>evidence_ledger has DB constraints blocking UPDATE and DELETE</immutability>
+    </data_integrity>
+  </security_and_access_control>
+
+  <core_features>
+    <auth_and_sessions count="12">
+      - User registration with email/password
+      - Login with JWT token generation
+      - Refresh token rotation
+      - Logout with session invalidation
+      - Biometric challenge endpoint for re-auth
+      - Session listing (per user)
+      - Session revocation (manual)
+      - Max 3 devices enforcement (FIFO kill)
+      - Device fingerprinting
+      - Password reset flow
+      - Token expiry handling
+      - Rate limiting on auth endpoints
+    </auth_and_sessions>
+    <identity_and_profile count="8">
+      - View own profile with context_json
+      - Update profile (display_name, context)
+      - BIG-register lookup integration (Zorg sector)
+      - Sector-specific metadata storage
+      - Profile type enum (PROFESSIONAL, VALIDATOR, ORG_ADMIN)
+      - External ID linking (Auth0/Cognito ready)
+      - Profile completeness indicator
+      - Account deletion request
+    </identity_and_profile>
+    <local_first_and_sync count="12">
+      - Local SQLite/WatermelonDB setup
+      - Evidence queue for offline uploads
+      - Sync status indicator (PENDING_SYNC, SYNCED, FAILED)
+      - Background sync on reconnect
+      - Conflict resolution strategy (server wins)
+      - Retry logic with exponential backoff
+      - Sync progress UI
+      - Offline dashboard viewing (cached states)
+      - Queue management UI
+      - Network status detection
+      - Manual sync trigger
+      - Sync error handling with user feedback
+    </local_first_and_sync>
+    <evidence_submission count="15">
+      - Multipart file upload (PDF, images)
+      - X-File-Hash header for integrity check
+      - Server-side hash calculation and verification
+      - Duplicate hash detection (fraud alert)
+      - Geo-location capture (lat/long)
+      - Evidence type selection (DOCUMENT, PEER_REQUEST, GEO_CHECKIN)
+      - Competence definition selection
+      - Payload metadata storage (JSONB)
+      - 202 Accepted async response with job_id
+      - Evidence listing with filters
+      - Evidence detail view
+      - Status tracking (PENDING_AI → PENDING_PEER → VALID/REJECTED)
+      - Revocation endpoint (append REVOCATION record)
+      - File type validation
+      - File size limits with clear error messages
+    </evidence_submission>
+    <ai_validation count="8">
+      - OCR extraction from PDF/images
+      - Name and date extraction
+      - Accreditation points parsing
+      - Confidence score calculation
+      - Auto-approve for LOW risk (>90% confidence, ai_automation_allowed)
+      - Flag for human review (HIGH risk)
+      - WebSocket push on completion
+      - AI verdict logging in ledger
+    </ai_validation>
+    <peer_validation count="12">
+      - Pending validations queue
+      - Claim detail view (evidence preview)
+      - Approve with re-auth token
+      - Reject with reason
+      - Eligibility check (recursive competence)
+      - 30-second re-auth token validity
+      - Validator identity recording in ledger
+      - Notification to requester on verdict
+      - Comment/notes field
+      - Validation history view
+      - Role requirement enforcement (SENIOR for certain competences)
+      - Cooldown between validations (abuse prevention)
+    </peer_validation>
+    <competence_states count="10">
+      - Dashboard with current states (VALID, EXPIRED, PENDING, REVOKED)
+      - Expiry date display
+      - Configurable alert thresholds (from competence_definition)
+      - Expiry warning notifications (60, 30, 7 days)
+      - State history view
+      - Trigger-based cache updates (evidence_ledger → competence_states)
+      - Manual refresh option
+      - Filter by status
+      - Search by competence name
+      - State calculation logic (latest valid evidence - expiry_days)
+    </competence_states>
+    <profile_sharing count="6">
+      - Generate signed temporary URL
+      - Scope selection (which competences to share)
+      - Validity duration selection (hours)
+      - QR code generation from URL
+      - Share link revocation
+      - Verification page for recipients (shows status only, not evidence)
+    </profile_sharing>
+    <organization_and_teams count="10">
+      - Organization creation
+      - Team creation (2-tier: Org → Team)
+      - Invite member by email
+      - Accept/decline invite
+      - Member listing per team
+      - Role assignment (EMPLOYEE, ADMIN, VIEWER)
+      - Validator level assignment (NONE, MENTOR, SENIOR)
+      - Remove member
+      - Organization settings
+      - Sector code configuration
+    </organization_and_teams>
+    <function_profiles count="8">
+      - Create function profile (e.g., "IC Verpleegkundige")
+      - Assign required competences to profile
+      - Assign users to profile
+      - Gap analysis view (required vs current)
+      - Profile listing
+      - Profile editing
+      - Profile deletion (with reassignment)
+      - Compliance percentage calculation
+    </function_profiles>
+    <compliance_dashboard count="10">
+      - Team overview (members + states)
+      - Compliance matrix (Members × Competences grid)
+      - Color coding (green/orange/red based on status)
+      - Expiry alerts ("5 members losing IV authorization next month")
+      - Filter by team
+      - Filter by competence
+      - Search members
+      - Real-time queries on competence_states
+      - Snapshot history (nightly job to analytics_history)
+      - Dashboard refresh
+    </compliance_dashboard>
+    <notifications count="5">
+      - Push notification on expiry warning
+      - Push notification on peer-review request
+      - Push notification on AI verdict
+      - Push notification on invite received
+      - Notification preferences (per type)
+    </notifications>
+    <security_and_audit count="6">
+      - System audit log (logins, invites, settings changes)
+      - Rate limiting (10 uploads/min, 5 pending invites)
+      - Fraud logging (duplicate hash attempts)
+      - RLS enforcement on all queries
+      - Evidence consent management
+      - Consent-based evidence visibility
+    </security_and_audit>
+  </core_features>
+
+  <database_schema>
+    <tables>
+      <identities description="Core identity, user-centric ownership">
+        - id: UUID PK
+        - external_id: VARCHAR (Auth0/Cognito ID)
+        - type: ENUM (PROFESSIONAL, VALIDATOR, ORG_ADMIN, SYSTEM_AGENT)
+        - display_name: VARCHAR
+        - email: VARCHAR UNIQUE
+        - password_hash: VARCHAR
+        - context_json: JSONB (sector-specific: big_nummer, agb_code, vca_nummer, etc.)
+        - created_at: TIMESTAMP
+        - updated_at: TIMESTAMP
+      </identities>
+      <organizations description="Multi-tenant organizations">
+        - id: UUID PK
+        - name: VARCHAR
+        - sector_code: VARCHAR (ZORG, BOUW, LUCHTVAART)
+        - config: JSONB (theme, required_auth_levels)
+        - created_at: TIMESTAMP
+      </organizations>
+      <teams description="2-tier hierarchy under organization">
+        - id: UUID PK
+        - organization_id: UUID FK
+        - name: VARCHAR
+        - created_at: TIMESTAMP
+      </teams>
+      <org_memberships description="User-to-org relationship">
+        - id: UUID PK
+        - identity_id: UUID FK
+        - organization_id: UUID FK
+        - team_id: UUID FK (nullable)
+        - role: ENUM (EMPLOYEE, ADMIN, VIEWER)
+        - validator_level: ENUM (NONE, MENTOR, SENIOR)
+        - start_date: DATE
+        - end_date: DATE (nullable)
+      </org_memberships>
+      <competence_definitions description="The library of possible competences">
+        - id: UUID PK
+        - code: VARCHAR UNIQUE (INJECTEREN_SC)
+        - name: VARCHAR (Subcutaan Injecteren)
+        - description: TEXT
+        - sector: VARCHAR (ZORG)
+        - expiry_days: INT (365)
+        - risk_level: ENUM (LOW, MEDIUM, HIGH)
+        - ai_automation_allowed: BOOLEAN
+        - alert_thresholds_json: JSONB ([60, 30, 7])
+        - validation_logic: JSONB (AND/OR rules engine)
+        - is_active: BOOLEAN
+        - created_at: TIMESTAMP
+      </competence_definitions>
+      <evidence_ledger description="APPEND-ONLY - The juridical truth">
+        - id: UUID PK
+        - identity_id: UUID FK (who is this about)
+        - definition_id: UUID FK (which skill)
+        - validator_id: UUID FK (who approved - user or AI agent)
+        - type: ENUM (DOCUMENT_BLOB, PEER_VERIFICATION, SYSTEM_SIGNAL, GEO_CHECKIN, AI_VERDICT, REVOCATION)
+        - payload: JSONB (file links, geo-coords, AI confidence score)
+        - context_json: JSONB (sector-specific context at time of recording)
+        - checksum_hash: VARCHAR (SHA-256)
+        - status: ENUM (PENDING_AI, PENDING_PEER, APPROVED, REJECTED, REVOKED)
+        - recorded_at: TIMESTAMP (immutable)
+        - CONSTRAINT: no_update_delete (enforced at DB level)
+      </evidence_ledger>
+      <competence_states description="Performance cache - materialized current status">
+        - id: UUID PK
+        - identity_id: UUID FK
+        - definition_id: UUID FK
+        - status: ENUM (VALID, EXPIRED, PENDING, REVOKED)
+        - valid_until: DATE
+        - last_evidence_id: UUID FK
+        - last_updated: TIMESTAMP
+        - UNIQUE(identity_id, definition_id)
+      </competence_states>
+      <function_profiles description="Required competences per role">
+        - id: UUID PK
+        - organization_id: UUID FK
+        - name: VARCHAR (IC Verpleegkundige)
+        - required_competences: UUID[] (array of definition IDs)
+        - created_at: TIMESTAMP
+      </function_profiles>
+      <profile_assignments description="User-to-function-profile mapping">
+        - id: UUID PK
+        - identity_id: UUID FK
+        - function_profile_id: UUID FK
+        - assigned_at: TIMESTAMP
+        - assigned_by: UUID FK
+      </profile_assignments>
+      <device_sessions description="Multi-device session management">
+        - id: UUID PK
+        - identity_id: UUID FK
+        - device_fingerprint: VARCHAR
+        - device_name: VARCHAR
+        - refresh_token_hash: VARCHAR
+        - last_active_at: TIMESTAMP
+        - created_at: TIMESTAMP
+      </device_sessions>
+      <evidence_consent description="Privacy layer for evidence sharing">
+        - id: UUID PK
+        - evidence_id: UUID FK
+        - granted_to_org_id: UUID FK
+        - granted_at: TIMESTAMP
+        - expires_at: TIMESTAMP (nullable = permanent)
+      </evidence_consent>
+      <share_links description="Temporary profile sharing">
+        - id: UUID PK
+        - identity_id: UUID FK
+        - token_hash: VARCHAR
+        - scope_json: JSONB (which competences)
+        - expires_at: TIMESTAMP
+        - created_at: TIMESTAMP
+        - revoked_at: TIMESTAMP (nullable)
+      </share_links>
+      <system_audit_log description="Non-ledger audit trail">
+        - id: UUID PK
+        - actor_id: UUID FK
+        - action: VARCHAR (LOGIN, INVITE_SENT, SETTINGS_CHANGED)
+        - target_type: VARCHAR
+        - target_id: UUID
+        - metadata: JSONB
+        - ip_address: VARCHAR
+        - recorded_at: TIMESTAMP
+      </system_audit_log>
+      <analytics_history description="Nightly compliance snapshots">
+        - id: UUID PK
+        - organization_id: UUID FK
+        - snapshot_date: DATE
+        - data: JSONB (aggregated compliance stats)
+        - created_at: TIMESTAMP
+      </analytics_history>
+    </tables>
+    <constraints>
+      <constraint table="evidence_ledger">
+        CREATE RULE no_update ON evidence_ledger AS ON UPDATE DO INSTEAD NOTHING;
+        CREATE RULE no_delete ON evidence_ledger AS ON DELETE DO INSTEAD NOTHING;
+      </constraint>
+    </constraints>
+    <triggers>
+      <trigger name="update_competence_state">
+        AFTER INSERT ON evidence_ledger: Recalculate competence_states for the affected identity_id + definition_id
+      </trigger>
+    </triggers>
+  </database_schema>
+
+  <api_endpoints_summary>
+    <auth>
+      - POST /api/v1/auth/register
+      - POST /api/v1/auth/login
+      - POST /api/v1/auth/refresh
+      - POST /api/v1/auth/logout
+      - POST /api/v1/auth/challenge-biometric
+      - POST /api/v1/auth/password-reset
+    </auth>
+    <identities>
+      - GET /api/v1/identities/me
+      - PATCH /api/v1/identities/me
+      - POST /api/v1/identities/me/share-link
+      - GET /api/v1/identities/validate-share/:token (public)
+      - GET /api/v1/identities/:id/public (with consent check)
+    </identities>
+    <evidence>
+      - POST /api/v1/evidence/submit (multipart, returns 202 + job_id)
+      - GET /api/v1/evidence (filters: status, type, definition_id)
+      - GET /api/v1/evidence/:id
+      - GET /api/v1/evidence/job/:id (poll AI status)
+      - POST /api/v1/evidence/:id/revoke
+    </evidence>
+    <validations>
+      - GET /api/v1/validations/pending
+      - GET /api/v1/validations/:evidence_id
+      - POST /api/v1/validations/:evidence_id/verdict (body: status, re_auth_token, comment)
+    </validations>
+    <competences>
+      - GET /api/v1/competences/definitions (library)
+      - GET /api/v1/competences/my-states
+      - GET /api/v1/competences/:identity_id/states (org-admin only)
+    </competences>
+    <organizations>
+      - POST /api/v1/organizations
+      - GET /api/v1/organizations/my-orgs
+      - GET /api/v1/organizations/:org_id
+      - PATCH /api/v1/organizations/:org_id
+      - GET /api/v1/organizations/:org_id/members
+      - POST /api/v1/organizations/:org_id/invite
+      - POST /api/v1/organizations/:org_id/invites/:id/accept
+      - DELETE /api/v1/organizations/:org_id/members/:id
+    </organizations>
+    <teams>
+      - POST /api/v1/organizations/:org_id/teams
+      - GET /api/v1/organizations/:org_id/teams
+      - PATCH /api/v1/organizations/:org_id/teams/:id
+      - DELETE /api/v1/organizations/:org_id/teams/:id
+    </teams>
+    <function_profiles>
+      - POST /api/v1/organizations/:org_id/profiles
+      - GET /api/v1/organizations/:org_id/profiles
+      - PATCH /api/v1/organizations/:org_id/profiles/:id
+      - DELETE /api/v1/organizations/:org_id/profiles/:id
+      - POST /api/v1/organizations/:org_id/profiles/:id/assign
+    </function_profiles>
+    <compliance>
+      - GET /api/v1/organizations/:org_id/compliance-dashboard
+      - GET /api/v1/organizations/:org_id/compliance-matrix
+      - GET /api/v1/organizations/:org_id/expiry-alerts
+    </compliance>
+    <lookups>
+      - GET /api/v1/lookups/big-register (proxy to government API)
+      - GET /api/v1/lookups/professions (context-dependent)
+      - GET /api/v1/lookups/sectors
+    </lookups>
+    <admin>
+      - POST /api/v1/admin/definitions (create competence definition)
+      - PATCH /api/v1/admin/definitions/:id
+      - GET /api/v1/admin/fraud-alerts
+    </admin>
+    <websocket>
+      - WS /ws/user.{identity_id} (subscribe to: evidence.processed, validation.completed, expiry.warning)
+    </websocket>
+  </api_endpoints_summary>
+
+  <validation_rules_schema>
+    <description>JSON schema for competence_definitions.validation_logic</description>
+    <example name="Simple document upload">
+      {
+        "logic": "OR",
+        "rules": [
+          {
+            "type": "DOCUMENT",
+            "mime_types": ["application/pdf", "image/jpeg", "image/png"],
+            "ai_validation_required": true
+          }
+        ]
+      }
+    </example>
+    <example name="Complex: Document OR (Peer + Geo)">
+      {
+        "logic": "OR",
+        "rules": [
+          {
+            "type": "DOCUMENT",
+            "mime_types": ["application/pdf"],
+            "ai_validation_required": true
+          },
+          {
+            "logic": "AND",
+            "rules": [
+              { "type": "PEER_REVIEW", "role_required": "SENIOR" },
+              { "type": "GEO_CHECKIN", "radius_meter": 50 }
+            ]
+          }
+        ]
+      }
+    </example>
+  </validation_rules_schema>
+
+  <context_json_examples>
+    <sector name="ZORG">
+      {
+        "big_nummer": "12345678",
+        "agb_code": "9876543",
+        "specialisme": "Verpleegkunde",
+        "voorkeur_locatie": "IC"
+      }
+    </sector>
+    <sector name="BOUW">
+      {
+        "vca_nummer": "XX-123456",
+        "kvk_nummer": "12345678",
+        "bloedgroep": "A+"
+      }
+    </sector>
+    <sector name="LUCHTVAART">
+      {
+        "brevet_nummer": "NL-PPL-12345",
+        "vlieguren": 1500,
+        "type_ratings": ["Boeing 737", "Airbus A320"]
+      }
+    </sector>
+  </context_json_examples>
+
+  <implementation_phases>
+    <phase number="1">
+      <title>The Core (Local-First)</title>
+      <features>~35</features>
+      <focus>Auth, Identity, Local DB, Sync Engine, Basic Evidence Upload</focus>
+      <deliverable>Werkende app met offline support, evidence kan geüpload worden</deliverable>
+      <tasks>
+        - Set up NestJS monorepo structure (TurboRepo/Nx)
+        - Implement PostgreSQL + TypeORM entities
+        - Create auth module (register, login, JWT, refresh, sessions)
+        - Implement identity CRUD with context_json
+        - Set up React Native/Flutter with local DB (WatermelonDB/SQLite)
+        - Build sync engine with queue management
+        - Implement basic evidence upload with hash verification
+        - Set up Docker Compose (postgres, pgadmin, api)
+        - Generate OpenAPI spec with @nestjs/swagger
+        - Configure Orval for frontend client generation
+      </tasks>
+    </phase>
+    <phase number="2">
+      <title>The Truth (Validation)</title>
+      <features>~30</features>
+      <focus>Peer Review flow, Ledger writes (append-only), AI OCR, Competence States</focus>
+      <deliverable>Volledige validatie-loop werkt, states worden berekend</deliverable>
+      <tasks>
+        - Implement evidence_ledger with append-only constraints
+        - Build peer validation flow with re-auth
+        - Integrate AI OCR (external API)
+        - Implement async processing with WebSocket push
+        - Create competence_states calculation trigger
+        - Build dashboard with current states
+        - Implement expiry warning notifications
+        - Add fraud detection (duplicate hash)
+      </tasks>
+    </phase>
+    <phase number="3">
+      <title>The Enterprise (Org Layer)</title>
+      <features>~25</features>
+      <focus>Organizations, Teams, Function Profiles, Compliance Dashboard (read-only)</focus>
+      <deliverable>Org-admins kunnen compliance zien</deliverable>
+      <tasks>
+        - Implement organization and team CRUD
+        - Build invite flow
+        - Create function profiles with required competences
+        - Build compliance matrix view
+        - Implement gap analysis
+        - Add RLS for multi-tenant queries
+        - Build web dashboard (React + Vite)
+        - Set up Orval client generation pipeline
+      </tasks>
+    </phase>
+    <phase number="4">
+      <title>Expansion</title>
+      <features>~12</features>
+      <focus>Advanced AI (fraud detection), Notifications, QR Sharing, Polish</focus>
+      <deliverable>Production-ready</deliverable>
+      <tasks>
+        - Implement advanced fraud detection
+        - Build push notification system
+        - Create QR code sharing flow
+        - Implement share link verification page
+        - Add analytics_history nightly job
+        - Performance optimization
+        - Security audit
+        - Documentation
+      </tasks>
+    </phase>
+  </implementation_phases>
+
+  <build_sequence>
+    <step order="1">
+      <name>API Backend (NestJS)</name>
+      <tasks>
+        - Database schema (TypeORM entities)
+        - Auth module (JWT, sessions, biometric challenge)
+        - Core endpoints (/identities, /evidence, /validations)
+        - WebSocket gateway (for async AI results)
+        - OpenAPI spec generation (@nestjs/swagger)
+      </tasks>
+    </step>
+    <step order="2">
+      <name>Mobile App (React Native / Flutter)</name>
+      <tasks>
+        - Local-first DB (WatermelonDB/SQLite)
+        - Sync engine
+        - Professional flows (dashboard, upload, share)
+        - Validator flows (pending queue, approve/reject)
+      </tasks>
+    </step>
+    <step order="3">
+      <name>Web Dashboard (React + Vite)</name>
+      <tasks>
+        - Orval client generation
+        - Org admin flows (team view, compliance matrix)
+        - Function profile management
+      </tasks>
+    </step>
+  </build_sequence>
+
+  <success_criteria>
+    <functionality>
+      Een professional kan offline een certificaat uploaden, het synct automatisch, AI doet OCR, peer keurt goed, status wordt VALID, en verloopt na X dagen.
+    </functionality>
+    <data_integrity>
+      Evidence ledger is append-only (DB constraints), hash duplicates worden gedetecteerd, geen UPDATE/DELETE mogelijk.
+    </data_integrity>
+    <security>
+      Re-auth voor peer validation, max 3 sessions, RLS enforced, rate limiting actief.
+    </security>
+    <compliance_view>
+      Org-admin ziet real-time wie welke competenties heeft, met expiry warnings.
+    </compliance_view>
+    <scalability>
+      Sector-switch mogelijk door alleen JSON config te wijzigen (geen code changes).
+    </scalability>
+    <config_injection_test>
+      Een nieuwe JSON-configuratie (bv. "Luchtvaart") kan in de database geïnjecteerd worden zonder de Backend of Mobile App opnieuw te deployen. De app toont direct de nieuwe termen ("Piloot" ipv "Verpleegkundige") en regels.
+    </config_injection_test>
+  </success_criteria>
+
+  <docker_compose_template>
+    services:
+      postgres:
+        image: postgres:15-alpine
+        environment:
+          POSTGRES_USER: ${DB_USER}
+          POSTGRES_PASSWORD: ${DB_PASSWORD}
+          POSTGRES_DB: zorgpaspoort_db
+        volumes:
+          - postgres_data:/var/lib/postgresql/data
+        ports:
+          - "5432:5432"
+
+      pgadmin:
+        image: dpage/pgadmin4
+        environment:
+          PGADMIN_DEFAULT_EMAIL: admin@zorgpaspoort.nl
+          PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+        ports:
+          - "5050:80"
+        depends_on:
+          - postgres
+
+      api:
+        build: ./apps/api
+        depends_on:
+          - postgres
+        environment:
+          DATABASE_HOST: postgres
+          DATABASE_PORT: 5432
+          DATABASE_USER: ${DB_USER}
+          DATABASE_PASSWORD: ${DB_PASSWORD}
+          DATABASE_NAME: zorgpaspoort_db
+          JWT_SECRET: ${JWT_SECRET}
+        ports:
+          - "3000:3000"
+
+    volumes:
+      postgres_data:
+  </docker_compose_template>
+
+  <coding_standards>
+    <rule name="No God Components">Max 250 lines per file</rule>
+    <rule name="Strict Typing">TypeScript strict mode enabled</rule>
+    <rule name="Migrations Only">DB schema changes ALWAYS via migration files</rule>
+    <rule name="No Mock Data">All data must come from real database queries</rule>
+    <rule name="Transactional Integrity">Bulk operations wrapped in transactions (QueryRunner)</rule>
+    <rule name="API First">OpenAPI spec is the contract, clients are auto-generated</rule>
+  </coding_standards>
+</project_specification>

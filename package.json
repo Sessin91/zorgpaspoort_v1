@@ -45,5 +45,6 @@
   },
   "dependencies": {
     "zorgpaspoort": "file:"
-  }
+  },
+  "packageManager": "npm@10.2.0"
 }

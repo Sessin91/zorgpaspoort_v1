@@ -1,16 +1,72 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './hooks/useAuth';
+import { RegisterPage } from './pages/RegisterPage';
+import { LoginPage } from './pages/LoginPage';
+import { DashboardPage } from './pages/DashboardPage';
+
+// Protected route wrapper
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="loading">Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+// Public route wrapper (redirects authenticated users)
+function PublicRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="loading">Loading...</div>;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+}
 
 function App() {
   return (
     <div className="app">
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/login" element={<div>Login Page - TODO</div>} />
-        <Route path="/dashboard" element={<div>Dashboard - TODO</div>} />
-        <Route path="/compliance" element={<div>Compliance Matrix - TODO</div>} />
-        <Route path="/teams" element={<div>Teams - TODO</div>} />
-        <Route path="/profiles" element={<div>Function Profiles - TODO</div>} />
-        <Route path="*" element={<div>404 - Page Not Found</div>} />
+        <Route
+          path="/register"
+          element={
+            <PublicRoute>
+              <RegisterPage />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/compliance" element={<ProtectedRoute><div>Compliance Matrix - TODO</div></ProtectedRoute>} />
+        <Route path="/teams" element={<ProtectedRoute><div>Teams - TODO</div></ProtectedRoute>} />
+        <Route path="/profiles" element={<ProtectedRoute><div>Function Profiles - TODO</div></ProtectedRoute>} />
+        <Route path="*" element={<div className="error-page">404 - Page Not Found</div>} />
       </Routes>
     </div>
   );

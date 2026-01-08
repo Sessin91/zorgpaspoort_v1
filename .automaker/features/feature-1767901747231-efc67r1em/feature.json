@@ -1,0 +1,7 @@
+{
+  "category": "enhancement",
+  "description": "Create a prominent dashboard component that surfaces competencies approaching expiration (e.g., within 30/60/90 days) with actionable next steps for renewal. Include filtering by urgency and competence type.\n\n**Rationale:** Users could lose certifications without realizing it since competencies have expiration dates. A passive list of competencies forces users to manually check dates, creating friction and risk of compliance gaps in healthcare settings.",
+  "title": "Build a 'competence expiring soon' dashboard widget",
+  "status": "backlog",
+  "id": "feature-1767901747231-efc67r1em"
+}

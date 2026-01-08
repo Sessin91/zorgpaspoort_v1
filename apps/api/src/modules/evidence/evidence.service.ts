@@ -4,23 +4,29 @@ import {
   ForbiddenException,
   BadRequestException,
   ConflictException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import * as crypto from 'crypto';
-import { v4 as uuidv4 } from 'uuid';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import * as crypto from "crypto";
+import { v4 as uuidv4 } from "uuid";
 import {
   EvidenceLedger,
   EvidenceType,
   EvidenceStatus,
-} from '../../database/entities/evidence-ledger.entity';
-import { CompetenceDefinition } from '../../database/entities/competence-definition.entity';
-import { CompetenceState, CompetenceStatus } from '../../database/entities/competence-state.entity';
+} from "../../database/entities/evidence-ledger.entity";
+import { CompetenceDefinition } from "../../database/entities/competence-definition.entity";
+import {
+  CompetenceState,
+  CompetenceStatus,
+} from "../../database/entities/competence-state.entity";
 
 @Injectable()
 export class EvidenceService {
   // In-memory job status (in production, use Redis or similar)
-  private jobs: Map<string, { status: string; evidenceId?: string; error?: string }> = new Map();
+  private jobs: Map<
+    string,
+    { status: string; evidenceId?: string; error?: string }
+  > = new Map();
 
   constructor(
     @InjectRepository(EvidenceLedger)
@@ -38,11 +44,16 @@ export class EvidenceService {
     clientHash?: string,
   ) {
     // Calculate server-side hash
-    const serverHash = crypto.createHash('sha256').update(file.buffer).digest('hex');
+    const serverHash = crypto
+      .createHash("sha256")
+      .update(file.buffer)
+      .digest("hex");
 
     // Verify hash if provided
     if (clientHash && clientHash !== serverHash) {
-      throw new BadRequestException('File hash mismatch - possible data corruption');
+      throw new BadRequestException(
+        "File hash mismatch - possible data corruption",
+      );
     }
 
     // Check for duplicate hash (fraud detection)
@@ -54,15 +65,16 @@ export class EvidenceService {
       if (existingEvidence.identityId === identityId) {
         // Same user, idempotent return
         return {
-          message: 'Evidence already submitted',
+          message: "Evidence already submitted",
           evidenceId: existingEvidence.id,
           status: existingEvidence.status,
         };
       } else {
         // Different user - FRAUD ALERT
         throw new ConflictException({
-          message: 'FRAUD_ALERT: This document has already been submitted by another user',
-          alertCode: 'DUPLICATE_HASH_DIFFERENT_USER',
+          message:
+            "FRAUD_ALERT: This document has already been submitted by another user",
+          alertCode: "DUPLICATE_HASH_DIFFERENT_USER",
         });
       }
     }
@@ -73,7 +85,7 @@ export class EvidenceService {
     });
 
     if (!definition) {
-      throw new BadRequestException('Invalid competence definition');
+      throw new BadRequestException("Invalid competence definition");
     }
 
     // Create evidence record
@@ -97,36 +109,41 @@ export class EvidenceService {
     await this.evidenceRepository.save(evidence);
 
     // Start async AI processing (simulate)
-    this.jobs.set(jobId, { status: 'processing', evidenceId: evidence.id });
+    this.jobs.set(jobId, { status: "processing", evidenceId: evidence.id });
     this.processAIAsync(evidence, definition);
 
     return {
-      message: 'Evidence submitted for processing',
+      message: "Evidence submitted for processing",
       jobId,
       evidenceId: evidence.id,
       status: evidence.status,
     };
   }
 
-  async list(identityId: string, filters: { status?: string; type?: string; definitionId?: string }) {
+  async list(
+    identityId: string,
+    filters: { status?: string; type?: string; definitionId?: string },
+  ) {
     const queryBuilder = this.evidenceRepository
-      .createQueryBuilder('evidence')
-      .where('evidence.identityId = :identityId', { identityId })
-      .leftJoinAndSelect('evidence.definition', 'definition');
+      .createQueryBuilder("evidence")
+      .where("evidence.identityId = :identityId", { identityId })
+      .leftJoinAndSelect("evidence.definition", "definition");
 
     if (filters.status) {
-      queryBuilder.andWhere('evidence.status = :status', { status: filters.status });
+      queryBuilder.andWhere("evidence.status = :status", {
+        status: filters.status,
+      });
     }
     if (filters.type) {
-      queryBuilder.andWhere('evidence.type = :type', { type: filters.type });
+      queryBuilder.andWhere("evidence.type = :type", { type: filters.type });
     }
     if (filters.definitionId) {
-      queryBuilder.andWhere('evidence.definitionId = :definitionId', {
+      queryBuilder.andWhere("evidence.definitionId = :definitionId", {
         definitionId: filters.definitionId,
       });
     }
 
-    queryBuilder.orderBy('evidence.recordedAt', 'DESC');
+    queryBuilder.orderBy("evidence.recordedAt", "DESC");
 
     return queryBuilder.getMany();
   }
@@ -134,16 +151,16 @@ export class EvidenceService {
   async findById(id: string, requesterId: string) {
     const evidence = await this.evidenceRepository.findOne({
       where: { id },
-      relations: ['definition', 'validator'],
+      relations: ["definition", "validator"],
     });
 
     if (!evidence) {
-      throw new NotFoundException('Evidence not found');
+      throw new NotFoundException("Evidence not found");
     }
 
     // Check access (owner or validator can view)
     if (evidence.identityId !== requesterId) {
-      throw new ForbiddenException('Access denied');
+      throw new ForbiddenException("Access denied");
     }
 
     return evidence;
@@ -153,7 +170,7 @@ export class EvidenceService {
     const job = this.jobs.get(jobId);
 
     if (!job) {
-      throw new NotFoundException('Job not found');
+      throw new NotFoundException("Job not found");
     }
 
     return job;
@@ -165,11 +182,11 @@ export class EvidenceService {
     });
 
     if (!evidence) {
-      throw new NotFoundException('Evidence not found');
+      throw new NotFoundException("Evidence not found");
     }
 
     if (evidence.identityId !== requesterId) {
-      throw new ForbiddenException('Only evidence owner can revoke');
+      throw new ForbiddenException("Only evidence owner can revoke");
     }
 
     // Append REVOCATION record (ledger is append-only)
@@ -180,7 +197,7 @@ export class EvidenceService {
       type: EvidenceType.REVOCATION,
       payload: {
         originalEvidenceId: evidenceId,
-        reason: 'User-initiated revocation',
+        reason: "User-initiated revocation",
       },
       contextJson: evidence.contextJson,
       status: EvidenceStatus.REVOKED,
@@ -189,15 +206,21 @@ export class EvidenceService {
     await this.evidenceRepository.save(revocation);
 
     // Update competence state
-    await this.updateCompetenceState(evidence.identityId, evidence.definitionId);
+    await this.updateCompetenceState(
+      evidence.identityId,
+      evidence.definitionId,
+    );
 
     return {
-      message: 'Evidence revoked',
+      message: "Evidence revoked",
       revocationId: revocation.id,
     };
   }
 
-  private async processAIAsync(evidence: EvidenceLedger, definition: CompetenceDefinition) {
+  private async processAIAsync(
+    evidence: EvidenceLedger,
+    definition: CompetenceDefinition,
+  ) {
     // Simulate AI processing delay
     setTimeout(async () => {
       const jobId = evidence.payload.jobId;
@@ -207,7 +230,7 @@ export class EvidenceService {
         const confidence = Math.random() * 100;
         const aiResult = {
           confidence,
-          extractedName: 'Test Name',
+          extractedName: "Test Name",
           extractedDate: new Date().toISOString(),
         };
 
@@ -220,10 +243,9 @@ export class EvidenceService {
         }
 
         // Update evidence
-        await this.evidenceRepository.update(evidence.id, {
-          status: newStatus,
-          payload: { ...evidence.payload, aiResult },
-        });
+        evidence.status = newStatus;
+        evidence.payload = { ...evidence.payload, aiResult };
+        await this.evidenceRepository.save(evidence);
 
         // Create AI verdict record
         const aiVerdict = this.evidenceRepository.create({
@@ -238,16 +260,19 @@ export class EvidenceService {
 
         // Update competence state if approved
         if (newStatus === EvidenceStatus.APPROVED) {
-          await this.updateCompetenceState(evidence.identityId, evidence.definitionId);
+          await this.updateCompetenceState(
+            evidence.identityId,
+            evidence.definitionId,
+          );
         }
 
         this.jobs.set(jobId, {
-          status: 'completed',
+          status: "completed",
           evidenceId: evidence.id,
         });
       } catch (error) {
         this.jobs.set(jobId, {
-          status: 'failed',
+          status: "failed",
           evidenceId: evidence.id,
           error: error.message,
         });
@@ -255,7 +280,10 @@ export class EvidenceService {
     }, 2000); // Simulate 2s processing time
   }
 
-  private async updateCompetenceState(identityId: string, definitionId: string) {
+  private async updateCompetenceState(
+    identityId: string,
+    definitionId: string,
+  ) {
     const definition = await this.definitionRepository.findOne({
       where: { id: definitionId },
     });
@@ -269,7 +297,7 @@ export class EvidenceService {
         definitionId,
         status: EvidenceStatus.APPROVED,
       },
-      order: { recordedAt: 'DESC' },
+      order: { recordedAt: "DESC" },
     });
 
     // Check for revocations
@@ -279,14 +307,18 @@ export class EvidenceService {
         definitionId,
         type: EvidenceType.REVOCATION,
       },
-      order: { recordedAt: 'DESC' },
+      order: { recordedAt: "DESC" },
     });
 
     // Determine state
     let status: CompetenceStatus;
     let validUntil: Date | null = null;
 
-    if (latestRevocation && (!latestEvidence || latestRevocation.recordedAt > latestEvidence.recordedAt)) {
+    if (
+      latestRevocation &&
+      (!latestEvidence ||
+        latestRevocation.recordedAt > latestEvidence.recordedAt)
+    ) {
       status = CompetenceStatus.REVOKED;
     } else if (latestEvidence) {
       validUntil = new Date(latestEvidence.recordedAt);
@@ -310,7 +342,7 @@ export class EvidenceService {
         validUntil,
         lastEvidenceId: latestEvidence?.id,
       },
-      ['identityId', 'definitionId'],
+      ["identityId", "definitionId"],
     );
   }
 }
