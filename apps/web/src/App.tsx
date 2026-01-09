@@ -5,6 +5,9 @@ import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ProfileEditPage } from './pages/ProfileEditPage';
+import { EvidenceListPage } from './pages/EvidenceListPage';
+import { EvidenceUploadPage } from './pages/EvidenceUploadPage';
+import { EvidenceDetailPage } from './pages/EvidenceDetailPage';
 
 // Protected route wrapper
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -78,6 +81,30 @@ function App() {
           element={
             <ProtectedRoute>
               <ProfileEditPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/evidence"
+          element={
+            <ProtectedRoute>
+              <EvidenceListPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/evidence/upload"
+          element={
+            <ProtectedRoute>
+              <EvidenceUploadPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/evidence/:id"
+          element={
+            <ProtectedRoute>
+              <EvidenceDetailPage />
             </ProtectedRoute>
           }
         />
