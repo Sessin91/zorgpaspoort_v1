@@ -36,6 +36,11 @@ export interface RefreshResponse {
   refreshToken: string;
 }
 
+export interface ReAuthResponse {
+  reAuthToken: string;
+  expiresAt: string;
+}
+
 export const authApi = {
   register: async (data: RegisterRequest): Promise<RegisterResponse> => {
     const response = await apiClient.post<RegisterResponse>('/auth/register', data);
@@ -55,6 +60,11 @@ export const authApi = {
 
   refresh: async (refreshToken: string): Promise<RefreshResponse> => {
     const response = await apiClient.post<RefreshResponse>('/auth/refresh', { refreshToken });
+    return response.data;
+  },
+
+  reAuthenticate: async (password: string): Promise<ReAuthResponse> => {
+    const response = await apiClient.post<ReAuthResponse>('/auth/re-authenticate', { password });
     return response.data;
   },
 };

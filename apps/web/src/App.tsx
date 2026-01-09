@@ -8,6 +8,8 @@ import { ProfileEditPage } from './pages/ProfileEditPage';
 import { EvidenceListPage } from './pages/EvidenceListPage';
 import { EvidenceUploadPage } from './pages/EvidenceUploadPage';
 import { EvidenceDetailPage } from './pages/EvidenceDetailPage';
+import { ValidationQueuePage } from './pages/ValidationQueuePage';
+import { ValidationDetailPage } from './pages/ValidationDetailPage';
 
 // Protected route wrapper
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -105,6 +107,22 @@ function App() {
           element={
             <ProtectedRoute>
               <EvidenceDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/validations"
+          element={
+            <ProtectedRoute>
+              <ValidationQueuePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/validations/:id"
+          element={
+            <ProtectedRoute>
+              <ValidationDetailPage />
             </ProtectedRoute>
           }
         />

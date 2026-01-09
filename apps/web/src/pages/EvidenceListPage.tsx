@@ -1,18 +1,32 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { evidenceApi, EvidenceRecord, EvidenceStatus, EvidenceType } from '../api/evidence';
+import { evidenceApi, competenceApi, EvidenceRecord, EvidenceStatus, EvidenceType, CompetenceDefinition } from '../api/evidence';
 
 export function EvidenceListPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<EvidenceStatus | ''>('');
+  const [typeFilter, setTypeFilter] = useState<EvidenceType | ''>('');
+  const [definitionFilter, setDefinitionFilter] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  // Fetch competence definitions for the filter dropdown
+  const { data: definitions } = useQuery<CompetenceDefinition[]>({
+    queryKey: ['competence-definitions'],
+    queryFn: () => competenceApi.getDefinitions(),
+  });
+
   const { data: evidence, isLoading, error, refetch } = useQuery<EvidenceRecord[]>({
-    queryKey: ['evidence', statusFilter],
-    queryFn: () => evidenceApi.list(statusFilter ? { status: statusFilter } : undefined),
+    queryKey: ['evidence', statusFilter, typeFilter, definitionFilter],
+    queryFn: () => {
+      const filters: { status?: EvidenceStatus; type?: EvidenceType; definitionId?: string } = {};
+      if (statusFilter) filters.status = statusFilter;
+      if (typeFilter) filters.type = typeFilter;
+      if (definitionFilter) filters.definitionId = definitionFilter;
+      return evidenceApi.list(Object.keys(filters).length > 0 ? filters : undefined);
+    },
   });
 
   const revokeMutation = useMutation({
@@ -118,19 +132,67 @@ export function EvidenceListPage() {
           )}
 
           <div className="filter-bar">
-            <label htmlFor="status-filter">Filter by status:</label>
-            <select
-              id="status-filter"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as EvidenceStatus | '')}
-            >
-              <option value="">All</option>
-              <option value={EvidenceStatus.PENDING_AI}>Pending AI</option>
-              <option value={EvidenceStatus.PENDING_PEER}>Pending Peer Review</option>
-              <option value={EvidenceStatus.APPROVED}>Approved</option>
-              <option value={EvidenceStatus.REJECTED}>Rejected</option>
-              <option value={EvidenceStatus.REVOKED}>Revoked</option>
-            </select>
+            <div className="filter-group">
+              <label htmlFor="status-filter">Status:</label>
+              <select
+                id="status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as EvidenceStatus | '')}
+              >
+                <option value="">All</option>
+                <option value={EvidenceStatus.PENDING_AI}>Pending AI</option>
+                <option value={EvidenceStatus.PENDING_PEER}>Pending Peer Review</option>
+                <option value={EvidenceStatus.APPROVED}>Approved</option>
+                <option value={EvidenceStatus.REJECTED}>Rejected</option>
+                <option value={EvidenceStatus.REVOKED}>Revoked</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="type-filter">Type:</label>
+              <select
+                id="type-filter"
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as EvidenceType | '')}
+              >
+                <option value="">All</option>
+                <option value={EvidenceType.DOCUMENT_BLOB}>Document</option>
+                <option value={EvidenceType.PEER_VERIFICATION}>Peer Verification</option>
+                <option value={EvidenceType.AI_VERDICT}>AI Verdict</option>
+                <option value={EvidenceType.GEO_CHECKIN}>Geo Check-in</option>
+                <option value={EvidenceType.SYSTEM_SIGNAL}>System Signal</option>
+                <option value={EvidenceType.REVOCATION}>Revocation</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="definition-filter">Competence:</label>
+              <select
+                id="definition-filter"
+                value={definitionFilter}
+                onChange={(e) => setDefinitionFilter(e.target.value)}
+              >
+                <option value="">All</option>
+                {definitions?.map((def) => (
+                  <option key={def.id} value={def.id}>
+                    {def.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {(statusFilter || typeFilter || definitionFilter) && (
+              <button
+                className="btn btn-small btn-secondary"
+                onClick={() => {
+                  setStatusFilter('');
+                  setTypeFilter('');
+                  setDefinitionFilter('');
+                }}
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
 
           {evidence && evidence.length === 0 ? (
