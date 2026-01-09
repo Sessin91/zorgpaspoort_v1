@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZorgPaspoort – Competence Dashboard</title>
+    <style>
+        /* ========================================
+       DESIGN SYSTEM - CSS VARIABLES
+       ======================================== */
+        :root {
+            --primary: #0A66FF;
+            --primary-hover: #0753CC;
+            --primary-light: rgba(10, 102, 255, 0.08);
+            --secondary: #0F172A;
+            --text-main: #1F2937;
+            --text-muted: #64748B;
+            --accent: #FF7A00;
+            --bg-body: #F9FAFB;
+            --bg-surface: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #16A34A;
+            --warning: #EA580C;
+            --error: #DC2626;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 999px;
+            --transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ========================================
+       RESET & BASE
+       ======================================== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--text-main);
+            background: var(--bg-body);
+            min-height: 100vh;
+        }
+
+        /* ========================================
+       TYPOGRAPHY
+       ======================================== */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+            color: var(--secondary);
+        }
+
+        h1 {
+            font-size: 2rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+        }
+
+        h4 {
+            font-size: 1rem;
+        }
+
+        /* ========================================
+       LAYOUT
+       ======================================== */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ========================================
+       HEADER
+       ======================================== */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            top: -150px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 122, 0, 0.15) 0%, transparent 70%);
+            bottom: -100px;
+            left: -50px;
+            animation: float 6s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .user-info h1 {
+            color: white;
+            margin-bottom: 4px;
+            font-size: 1.75rem;
+        }
+
+        .user-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: var(--transition);
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ========================================
+       TAB NAVIGATION
+       ======================================== */
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            background: var(--bg-surface);
+            padding: 8px;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-sm);
+            width: fit-content;
+        }
+
+        .tab-btn {
+            padding: 12px 28px;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-full);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tab-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* ========================================
+       TAB CONTENT
+       ======================================== */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeSlideIn 0.4s ease-out forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========================================
+       FILTER PILLS
+       ======================================== */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-pill:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* ========================================
+       COMPETENCE CARDS
+       ======================================== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+        }
+
+        .competence-card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .competence-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .competence-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(10, 102, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .card-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-category.soft {
+            background: rgba(139, 92, 246, 0.1);
+            color: #7C3AED;
+        }
+
+        .card-category.domain {
+            background: rgba(255, 122, 0, 0.1);
+            color: var(--accent);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: var(--radius-full);
+            width: 0;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .card-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-details.open {
+            max-height: 200px;
+        }
+
+        .card-details-inner {
+            padding-top: 16px;
+            margin-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* ========================================
+       RADAR CHART
+       ======================================== */
+        .radar-section {
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .radar-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+
+        .radar-chart {
+            width: 320px;
+            height: 320px;
+        }
+
+        .radar-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.current {
+            background: var(--primary);
+        }
+
+        .legend-dot.required {
+            background: var(--accent);
+            opacity: 0.6;
+        }
+
+        /* ========================================
+       EVIDENCE VAULT
+       ======================================== */
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-md);
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 32px;
+            transition: var(--transition);
+            background: var(--bg-surface);
+        }
+
+        .dropzone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: scale(1.01);
+        }
+
+        .dropzone-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .dropzone-text {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .dropzone-text strong {
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .evidence-card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .evidence-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .evidence-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .evidence-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .evidence-icon.pdf {
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .evidence-icon.video {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .evidence-icon.cert {
+            background: rgba(22, 163, 74, 0.1);
+        }
+
+        .evidence-info {
+            flex: 1;
+        }
+
+        .evidence-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .evidence-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .evidence-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.verified {
+            background: rgba(22, 163, 74, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.pending {
+            background: rgba(234, 88, 12, 0.1);
+            color: var(--warning);
+        }
+
+        .status-badge.expired {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--error);
+        }
+
+        .validator-chain {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ========================================
+       MODAL
+       ======================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: auto;
+            box-shadow: var(--shadow-xl);
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.open .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--bg-body);
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--error);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-preview {
+            background: var(--bg-body);
+            border-radius: var(--radius-sm);
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 64px;
+        }
+
+        .modal-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .meta-item label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .meta-item p {
+            font-weight: 500;
+        }
+
+        .validation-log {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .validation-log h4 {
+            margin-bottom: 16px;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-body);
+            border-radius: var(--radius-sm);
+        }
+
+        .log-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ========================================
+       RESPONSIVE
+       ======================================== */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 24px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-row {
+                justify-content: center;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .radar-container {
+                flex-direction: column;
+            }
+
+            .evidence-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .evidence-status {
+                align-items: center;
+            }
+        }
+
+        /* ========================================
+       ANIMATIONS
+       ======================================== */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--border) 25%, var(--bg-body) 50%, var(--border) 75%);
+            background-size: 200% 100%;
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="user-info">
+                    <h1>🏥 Het ZorgPaspoort</h1>
+                    <p id="userName">Florence Nightingale • IC Care Specialist</p>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statComplete">85%</div>
+                        <div class="stat-label">Volledigheid</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statVerified">12</div>
+                        <div class="stat-label">Geverifieerd</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statPending">2</div>
+                        <div class="stat-label">In Afwachting</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" data-tab="competences" role="tab" aria-selected="true">
+                📊 Competentie Matrix
+            </button>
+            <button class="tab-btn" data-tab="evidence" role="tab" aria-selected="false">
+                📁 Evidence Vault
+            </button>
+        </nav>
+
+        <!-- Competences Tab -->
+        <section id="competences" class="tab-content active" role="tabpanel">
+            <!-- Radar Chart -->
+            <div class="radar-section">
+                <h3 style="margin-bottom: 24px;">Competentie Overzicht</h3>
+                <div class="radar-container">
+                    <svg class="radar-chart" viewBox="0 0 320 320" id="radarChart"></svg>
+                    <div class="radar-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot current"></div>
+                            <span>Huidig Niveau</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot required"></div>
+                            <span>Vereist Niveau</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar" role="group" aria-label="Filter competenties">
+                <button class="filter-pill active" data-filter="all">Alle</button>
+                <button class="filter-pill" data-filter="hard">Hard Skills</button>
+                <button class="filter-pill" data-filter="soft">Soft Skills</button>
+                <button class="filter-pill" data-filter="domain">Domein</button>
+            </div>
+
+            <!-- Competence Grid -->
+            <div class="card-grid" id="competenceGrid"></div>
+        </section>
+
+        <!-- Evidence Tab -->
+        <section id="evidence" class="tab-content" role="tabpanel">
+            <!-- Drop Zone -->
+            <div class="dropzone" id="dropzone">
+                <div class="dropzone-icon">📤</div>
+                <p class="dropzone-text">
+                    Sleep bestanden hierheen of <strong>klik om te uploaden</strong>
+                </p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar" role="group" aria-label="Filter evidence">
+                <button class="filter-pill active" data-filter="all">Alle</button>
+                <button class="filter-pill" data-filter="pdf">📄 PDFs</button>
+                <button class="filter-pill" data-filter="video">🎬 Videos</button>
+                <button class="filter-pill" data-filter="cert">🏆 Certificaten</button>
+            </div>
+
+            <!-- Evidence Grid -->
+            <div class="card-grid" id="evidenceGrid"></div>
+        </section>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Document Details</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="Sluiten">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-preview" id="modalPreview">📄</div>
+                <div class="modal-meta" id="modalMeta"></div>
+                <div class="validation-log">
+                    <h4>Validatie Log</h4>
+                    <div class="log-entry">
+                        <div class="log-icon">✓</div>
+                        <div>
+                            <p style="font-weight: 500;" id="validatorName">DUO Register</p>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);" id="validatorDate">Geverifieerd op
+                                25-06-2019</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // DATA
+        // ========================================
+        const USER_DATA = {
+            name: "Florence Nightingale",
+            role: "IC Care Specialist",
+            stats: { completeness: 85, verified: 12, pending: 2 }
+        };
+
+        const COMPETENCES = [
+            {
+                id: 'c1',
+                title: 'Injecteren (IM/SC)',
+                category: 'Hard Skill',
+                level: 95,
+                required: 80,
+                lastValidated: '2023-11-15',
+                description: 'Intramusculair en subcutaan injecteren volgens Vilans protocol.'
+            },
+            {
+                id: 'c2',
+                title: 'Empathisch Vermogen',
+                category: 'Soft Skill',
+                level: 80,
+                required: 85,
+                lastValidated: '2023-10-01',
+                description: 'Omgang met familie en patiënt in crisissituaties.'
+            },
+            {
+                id: 'c3',
+                title: 'Wondzorg Complex',
+                category: 'Hard Skill',
+                level: 60,
+                required: 75,
+                lastValidated: '2022-05-20',
+                description: 'Complexe wondverzorging en zwachtelen volgens protocol.'
+            },
+            {
+                id: 'c4',
+                title: 'Medicatie Beheer',
+                category: 'Hard Skill',
+                level: 88,
+                required: 90,
+                lastValidated: '2023-09-10',
+                description: 'Distributie en toediening van medicatie conform wetgeving.'
+            },
+            {
+                id: 'c5',
+                title: 'Communicatie Skills',
+                category: 'Soft Skill',
+                level: 90,
+                required: 80,
+                lastValidated: '2023-08-20',
+                description: 'Effectieve communicatie met team, patiënt en mantelzorgers.'
+            },
+            {
+                id: 'c6',
+                title: 'IC Monitoring',
+                category: 'Domain',
+                level: 75,
+                required: 85,
+                lastValidated: '2023-06-15',
+                description: 'Bewaking vitale functies en interpretatie IC-apparatuur.'
+            }
+        ];
+
+        const EVIDENCE = [
+            {
+                id: 'e1',
+                title: 'Diploma HBO-V',
+                type: 'PDF',
+                date: '2019-06-25',
+                status: 'verified',
+                validator: 'DUO Register',
+                competenceIds: ['c1', 'c3']
+            },
+            {
+                id: 'e2',
+                title: 'Video Toetsing Injecteren',
+                type: 'Video',
+                date: '2023-11-14',
+                status: 'pending',
+                validator: 'Peer Review (Wachtende)',
+                competenceIds: ['c1']
+            },
+            {
+                id: 'e3',
+                title: 'Certificaat BHV',
+                type: 'Certificate',
+                date: '2021-01-10',
+                status: 'expired',
+                validator: 'NIBHV',
+                competenceIds: []
+            },
+            {
+                id: 'e4',
+                title: 'Protocol Wondzorg',
+                type: 'PDF',
+                date: '2023-03-22',
+                status: 'verified',
+                validator: 'V&VN',
+                competenceIds: ['c3']
+            },
+            {
+                id: 'e5',
+                title: 'IC Opleiding Certificaat',
+                type: 'Certificate',
+                date: '2023-06-01',
+                status: 'verified',
+                validator: 'NVIC',
+                competenceIds: ['c6']
+            }
+        ];
+
+        // ========================================
+        // TAB SWITCHING
+        // ========================================
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+
+                tabBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === tabId) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    const idx = Array.from(tabBtns).indexOf(btn);
+                    const next = e.key === 'ArrowRight'
+                        ? tabBtns[(idx + 1) % tabBtns.length]
+                        : tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
+                    next.focus();
+                    next.click();
+                }
+            });
+        });
+
+        // ========================================
+        // RENDER COMPETENCES
+        // ========================================
+        function renderCompetences(data) {
+            const grid = document.getElementById('competenceGrid');
+            grid.innerHTML = '';
+
+            data.forEach((comp, i) => {
+                const categoryClass = comp.category.toLowerCase().includes('soft') ? 'soft'
+                    : comp.category.toLowerCase().includes('domain') ? 'domain' : '';
+
+                const card = document.createElement('div');
+                card.className = 'competence-card';
+                card.style.transitionDelay = `${i * 50}ms`;
+                card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h4 class="card-title">${comp.title}</h4>
+              <span class="card-category ${categoryClass}">${comp.category}</span>
+            </div>
+          </div>
+          <div class="progress-container">
+            <div class="progress-label">
+              <span>Niveau</span>
+              <span>${comp.level}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" data-level="${comp.level}"></div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span>✓</span>
+            <span>Laatste validatie: ${formatDate(comp.lastValidated)}</span>
+          </div>
+          <div class="card-details">
+            <div class="card-details-inner">
+              <p>${comp.description}</p>
+              <p style="margin-top: 8px;"><strong>Vereist niveau:</strong> ${comp.required}%</p>
+            </div>
+          </div>
+        `;
+
+                card.addEventListener('click', () => {
+                    card.querySelector('.card-details').classList.toggle('open');
+                });
+
+                grid.appendChild(card);
+            });
+
+            observeCards();
+        }
+
+        // ========================================
+        // RENDER EVIDENCE
+        // ========================================
+        function renderEvidence(data) {
+            const grid = document.getElementById('evidenceGrid');
+            grid.innerHTML = '';
+
+            data.forEach((ev, i) => {
+                const icon = ev.type === 'PDF' ? '📄' : ev.type === 'Video' ? '🎬' : '🏆';
+                const iconClass = ev.type === 'PDF' ? 'pdf' : ev.type === 'Video' ? 'video' : 'cert';
+
+                const card = document.createElement('div');
+                card.className = 'evidence-card';
+                card.style.transitionDelay = `${i * 50}ms`;
+                card.innerHTML = `
+          <div class="evidence-icon ${iconClass}">${icon}</div>
+          <div class="evidence-info">
+            <h4 class="evidence-title">${ev.title}</h4>
+            <p class="evidence-meta">${ev.type} • ${formatDate(ev.date)}</p>
+          </div>
+          <div class="evidence-status">
+            <span class="status-badge ${ev.status}">
+              ${ev.status === 'verified' ? '✓ Geverifieerd' : ev.status === 'pending' ? '⏳ In Review' : '⚠ Verlopen'}
+            </span>
+            <span class="validator-chain">${ev.validator}</span>
+          </div>
+        `;
+
+                card.addEventListener('click', () => openModal(ev));
+                grid.appendChild(card);
+            });
+
+            observeCards();
+        }
+
+        // ========================================
+        // RADAR CHART
+        // ========================================
+        function drawRadarChart() {
+            const svg = document.getElementById('radarChart');
+            const cx = 160, cy = 160, r = 120;
+            const skills = COMPETENCES.slice(0, 5);
+            const n = skills.length;
+
+            let gridLines = '';
+            for (let level = 20; level <= 100; level += 20) {
+                let points = '';
+                for (let i = 0; i < n; i++) {
+                    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+                    const x = cx + (r * level / 100) * Math.cos(angle);
+                    const y = cy + (r * level / 100) * Math.sin(angle);
+                    points += `${x},${y} `;
+                }
+                gridLines += `<polygon points="${points}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+            }
+
+            // Axes and labels
+            let axes = '';
+            skills.forEach((s, i) => {
+                const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+                const x = cx + r * Math.cos(angle);
+                const y = cy + r * Math.sin(angle);
+                const lx = cx + (r + 20) * Math.cos(angle);
+                const ly = cy + (r + 20) * Math.sin(angle);
+                axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+                axes += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${s.title.split(' ')[0]}</text>`;
+            });
+
+            // Required polygon
+            let reqPoints = '';
+            skills.forEach((s, i) => {
+                const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+                const x = cx + (r * s.required / 100) * Math.cos(angle);
+                const y = cy + (r * s.required / 100) * Math.sin(angle);
+                reqPoints += `${x},${y} `;
+            });
+
+            // Current polygon
+            let curPoints = '';
+            skills.forEach((s, i) => {
+                const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+                const x = cx + (r * s.level / 100) * Math.cos(angle);
+                const y = cy + (r * s.level / 100) * Math.sin(angle);
+                curPoints += `${x},${y} `;
+            });
+
+            svg.innerHTML = `
+        ${gridLines}
+        ${axes}
+        <polygon points="${reqPoints}" fill="rgba(255, 122, 0, 0.1)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5,5"/>
+        <polygon points="${curPoints}" fill="rgba(10, 102, 255, 0.2)" stroke="var(--primary)" stroke-width="3" class="radar-current">
+          <animate attributeName="opacity" from="0" to="1" dur="0.8s" fill="freeze"/>
+        </polygon>
+      `;
+        }
+
+        // ========================================
+        // INTERSECTION OBSERVER
+        // ========================================
+        function observeCards() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        const progressFill = entry.target.querySelector('.progress-fill');
+                        if (progressFill) {
+                            setTimeout(() => {
+                                progressFill.style.width = progressFill.dataset.level + '%';
+                            }, 100);
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.competence-card, .evidence-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // ========================================
+        // FILTERING
+        // ========================================
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                const parent = pill.parentElement;
+                parent.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+
+                const filter = pill.dataset.filter;
+                const isCompetences = parent.closest('#competences');
+
+                if (isCompetences) {
+                    const filtered = filter === 'all'
+                        ? COMPETENCES
+                        : COMPETENCES.filter(c => c.category.toLowerCase().includes(filter));
+                    renderCompetences(filtered);
+                } else {
+                    const filtered = filter === 'all'
+                        ? EVIDENCE
+                        : EVIDENCE.filter(e => e.type.toLowerCase().includes(filter === 'cert' ? 'certificate' : filter));
+                    renderEvidence(filtered);
+                }
+            });
+        });
+
+        // ========================================
+        // DROPZONE
+        // ========================================
+        const dropzone = document.getElementById('dropzone');
+
+        ['dragenter', 'dragover'].forEach(event => {
+            dropzone.addEventListener(event, (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(event => {
+            dropzone.addEventListener(event, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', () => {
+            alert('✅ Bestand gedetecteerd! (Simulatie)');
+        });
+
+        // ========================================
+        // MODAL
+        // ========================================
+        function openModal(evidence) {
+            document.getElementById('modalTitle').textContent = evidence.title;
+            document.getElementById('modalPreview').textContent =
+                evidence.type === 'PDF' ? '📄' : evidence.type === 'Video' ? '🎬' : '🏆';
+
+            document.getElementById('modalMeta').innerHTML = `
+        <div class="meta-item"><label>Type</label><p>${evidence.type}</p></div>
+        <div class="meta-item"><label>Datum</label><p>${formatDate(evidence.date)}</p></div>
+        <div class="meta-item"><label>Status</label><p>${evidence.status}</p></div>
+        <div class="meta-item"><label>Validator</label><p>${evidence.validator}</p></div>
+      `;
+
+            document.getElementById('validatorName').textContent = evidence.validator;
+            document.getElementById('validatorDate').textContent = `Geverifieerd op ${formatDate(evidence.date)}`;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modalOverlay') closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ========================================
+        // UTILITIES
+        // ========================================
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // ========================================
+        // INIT
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCompetences(COMPETENCES);
+            renderEvidence(EVIDENCE);
+            drawRadarChart();
+        });
+    </script>
+</body>
+
+</html>

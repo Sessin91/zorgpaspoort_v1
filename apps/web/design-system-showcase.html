@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZorgPaspoort Design System v2.0 – Showcase</title>
+  <link rel="stylesheet" href="./src/index.css">
+  <style>
+    .showcase { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .showcase-section { margin-bottom: 64px; }
+    .showcase-section h2 { 
+      margin-bottom: 24px; 
+      padding-bottom: 12px; 
+      border-bottom: 2px solid var(--color-primary); 
+    }
+    .showcase-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 24px; }
+    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .color-swatch { 
+      width: 80px; height: 80px; border-radius: 12px; 
+      display: flex; align-items: flex-end; padding: 8px;
+      font-size: 10px; color: white; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .demo-card {
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all 0.2s ease-out;
+    }
+    .demo-card:hover { 
+      box-shadow: var(--shadow-lg); 
+      transform: translateY(-4px); 
+    }
+    .demo-form { max-width: 400px; }
+    .toolbar {
+      display: flex; gap: 8px; padding: 12px;
+      background: var(--color-secondary); border-radius: 12px;
+    }
+    .tabs { display: flex; border-bottom: 2px solid var(--color-border); }
+    .tab {
+      padding: 12px 24px; cursor: pointer; position: relative;
+      color: var(--color-muted); font-weight: 500; border: none; background: none;
+      transition: all 0.2s ease-out;
+    }
+    .tab:hover { color: var(--color-text); }
+    .tab.active { color: var(--color-primary); }
+    .tab.active::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px;
+      background: var(--color-primary); border-radius: 3px 3px 0 0;
+      animation: tabSlide 0.3s ease-out;
+    }
+    @keyframes tabSlide { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .toggle-container { display: flex; align-items: center; gap: 12px; }
+    .toggle {
+      width: 52px; height: 28px; background: var(--color-border);
+      border-radius: 14px; position: relative; cursor: pointer;
+      transition: background 0.2s ease-out;
+    }
+    .toggle.active { background: var(--color-primary); }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 22px; height: 22px; background: white; border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease-out;
+    }
+    .toggle.active::after { transform: translateX(24px); }
+  </style>
+</head>
+<body>
+  <!-- Hero Header -->
+  <header class="dashboard-header">
+    <h1>🏥 Het ZorgPaspoort</h1>
+    <nav class="header-nav">
+      <button class="nav-link">Dashboard</button>
+      <button class="nav-link">Evidence</button>
+      <button class="nav-link">Competenties</button>
+    </nav>
+    <div class="user-menu">
+      <span class="user-greeting">Welkom, Admin</span>
+      <button class="btn btn-secondary btn--sm">Uitloggen</button>
+    </div>
+  </header>
+
+  <main class="showcase">
+    <!-- Colors -->
+    <section class="showcase-section">
+      <h2>🎨 Kleurenpalet</h2>
+      <div class="showcase-row">
+        <div class="color-swatch" style="background: var(--color-primary);">Primary</div>
+        <div class="color-swatch" style="background: var(--color-primary-hover);">Hover</div>
+        <div class="color-swatch" style="background: var(--color-secondary);">Secondary</div>
+        <div class="color-swatch" style="background: var(--color-accent);">Accent</div>
+        <div class="color-swatch" style="background: var(--color-success);">Success</div>
+        <div class="color-swatch" style="background: var(--color-warning);">Warning</div>
+        <div class="color-swatch" style="background: var(--color-error);">Error</div>
+        <div class="color-swatch" style="background: var(--color-info);">Info</div>
+      </div>
+    </section>
+
+    <!-- Buttons -->
+    <section class="showcase-section">
+      <h2>🔘 Button System</h2>
+      
+      <h4>Primary Buttons</h4>
+      <div class="showcase-row">
+        <button class="btn btn-primary btn--sm">Small</button>
+        <button class="btn btn-primary">Default</button>
+        <button class="btn btn-primary btn--lg">Large</button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+        <button class="btn btn-primary btn--loading" id="loadingBtn">Loading</button>
+      </div>
+
+      <h4>Secondary Buttons</h4>
+      <div class="showcase-row">
+        <button class="btn btn-secondary btn--sm">Small</button>
+        <button class="btn btn-secondary">Default</button>
+        <button class="btn btn-secondary btn--lg">Large</button>
+        <button class="btn btn-secondary" disabled>Disabled</button>
+      </div>
+
+      <h4>Ghost Buttons</h4>
+      <div class="showcase-row">
+        <button class="btn btn-ghost">Ghost Button</button>
+        <button class="btn btn-ghost btn--sm">Small Ghost</button>
+      </div>
+
+      <h4>Semantic Buttons</h4>
+      <div class="showcase-row">
+        <button class="btn btn-success">✓ Success</button>
+        <button class="btn btn--warning">⚠ Warning</button>
+        <button class="btn btn-danger">✕ Destructive</button>
+      </div>
+
+      <h4>Icon Buttons</h4>
+      <div class="showcase-row">
+        <button class="btn btn-primary btn--icon btn--sm" aria-label="Settings">⚙</button>
+        <button class="btn btn-primary btn--icon" aria-label="Add">+</button>
+        <button class="btn btn-secondary btn--icon" aria-label="Edit">✎</button>
+        <button class="btn btn-danger btn--icon" aria-label="Delete">🗑</button>
+      </div>
+
+      <h4>Toolbar Example</h4>
+      <div class="toolbar">
+        <button class="btn btn-ghost" style="color: white;">📊 Dashboard</button>
+        <button class="btn btn-ghost" style="color: white;">📁 Files</button>
+        <button class="btn btn-primary btn--sm">+ Nieuw</button>
+      </div>
+    </section>
+
+    <!-- Forms -->
+    <section class="showcase-section">
+      <h2>📝 Formulieren</h2>
+      <div class="showcase-grid">
+        <div class="demo-form">
+          <div class="form-group">
+            <label>E-mailadres</label>
+            <input type="email" placeholder="uw@email.nl">
+          </div>
+          <div class="form-group">
+            <label>Wachtwoord</label>
+            <input type="password" placeholder="••••••••">
+            <span class="field-hint">Minimaal 8 karakters</span>
+          </div>
+          <div class="form-group">
+            <label>Foutieve invoer</label>
+            <input type="text" class="input-error" value="Ongeldige waarde">
+            <span class="error-message">Dit veld bevat een fout</span>
+          </div>
+          <div class="form-group">
+            <label>Selecteer optie</label>
+            <select>
+              <option>Kies een optie...</option>
+              <option>Optie A</option>
+              <option>Optie B</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width: 100%;">Verzenden</button>
+        </div>
+
+        <div class="demo-form">
+          <div class="file-upload-area">
+            <p>📎 Sleep bestand hierheen of klik om te uploaden</p>
+            <input type="file" style="margin-top: 12px;">
+          </div>
+          <div class="upload-progress" style="margin-top: 16px;">
+            <p class="progress-label">document.pdf — 75%</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 75%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="showcase-section">
+      <h2>🃏 Cards</h2>
+      <div class="showcase-grid">
+        <div class="demo-card">
+          <h4>Competentie Card</h4>
+          <p style="color: var(--color-muted); font-size: 14px;">
+            Hover over deze card voor een lift-effect met subtiele schaduw.
+          </p>
+          <div style="margin-top: 16px;">
+            <span class="badge badge-success">Geldig</span>
+          </div>
+        </div>
+        <div class="demo-card">
+          <h4>Evidence Ingediend</h4>
+          <p style="color: var(--color-muted); font-size: 14px;">
+            Document succesvol geüpload en in behandeling.
+          </p>
+          <div style="margin-top: 16px;">
+            <span class="badge badge-warning">In Review</span>
+          </div>
+        </div>
+        <div class="demo-card">
+          <h4>Actie Vereist</h4>
+          <p style="color: var(--color-muted); font-size: 14px;">
+            Deze competentie verloopt binnen 30 dagen.
+          </p>
+          <div style="margin-top: 16px;">
+            <span class="badge badge-error">Verloopt</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alerts -->
+    <section class="showcase-section">
+      <h2>🚨 Alerts & Toasts</h2>
+      <div class="alert alert-success">
+        ✅ <strong>Succes!</strong> Uw wijzigingen zijn opgeslagen.
+      </div>
+      <div class="alert alert-warning">
+        ⚠️ <strong>Let op:</strong> Uw sessie verloopt over 5 minuten.
+      </div>
+      <div class="alert alert-error">
+        ❌ <strong>Fout:</strong> Er is iets misgegaan bij het opslaan.
+      </div>
+      <div class="alert alert-info">
+        ℹ️ <strong>Info:</strong> Nieuwe functies zijn beschikbaar.
+      </div>
+    </section>
+
+    <!-- Badges -->
+    <section class="showcase-section">
+      <h2>🏷️ Badges</h2>
+      <div class="showcase-row">
+        <span class="badge badge-professional">Professional</span>
+        <span class="badge badge-validator">Validator</span>
+        <span class="badge badge-org_admin">Org Admin</span>
+        <span class="badge badge-system_agent">System</span>
+        <span class="badge badge-success">Actief</span>
+        <span class="badge badge-warning">Pending</span>
+        <span class="badge badge-error">Verlopen</span>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <section class="showcase-section">
+      <h2>📑 Tabs & Toggles</h2>
+      <div class="tabs">
+        <button class="tab active" onclick="setActiveTab(this)">Overzicht</button>
+        <button class="tab" onclick="setActiveTab(this)">Evidence</button>
+        <button class="tab" onclick="setActiveTab(this)">Validaties</button>
+        <button class="tab" onclick="setActiveTab(this)">Instellingen</button>
+      </div>
+      
+      <div style="margin-top: 32px;">
+        <h4>Toggle Switches</h4>
+        <div class="showcase-row">
+          <div class="toggle-container">
+            <div class="toggle" onclick="this.classList.toggle('active')"></div>
+            <span>Notificaties</span>
+          </div>
+          <div class="toggle-container">
+            <div class="toggle active" onclick="this.classList.toggle('active')"></div>
+            <span>Dark Mode</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="showcase-section">
+      <h2>📊 Stats Grid</h2>
+      <div class="stats-grid">
+        <div class="stat-card stat-valid">
+          <div class="stat-value">24</div>
+          <div class="stat-label">Geldige Competenties</div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-value">5</div>
+          <div class="stat-label">In Review</div>
+        </div>
+        <div class="stat-card stat-warning">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Bijna Verlopen</div>
+        </div>
+        <div class="stat-card stat-expired">
+          <div class="stat-value">1</div>
+          <div class="stat-label">Verlopen</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Demo -->
+    <section class="showcase-section">
+      <h2>⚡ Interactieve Demo</h2>
+      <div class="showcase-row">
+        <button class="btn btn-primary" id="demoLoadBtn">Klik voor Loading State</button>
+        <button class="btn btn-secondary" id="demoDisableBtn">Toggle Disabled</button>
+        <button class="btn btn-danger" id="demoModalBtn">Open Modal</button>
+      </div>
+      <p id="demoStatus" style="margin-top: 16px; color: var(--color-muted);">
+        Klik op een knop om de interactie te zien.
+      </p>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="demoModal" style="display: none;">
+    <div class="modal">
+      <h3>Bevestig Actie</h3>
+      <p>Weet u zeker dat u deze actie wilt uitvoeren? Deze actie kan niet ongedaan worden gemaakt.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Annuleren</button>
+        <button class="btn btn-danger" onclick="closeModal()">Bevestigen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function setActiveTab(el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // Loading state demo
+    document.getElementById('demoLoadBtn').addEventListener('click', function() {
+      this.classList.add('btn--loading');
+      this.disabled = true;
+      document.getElementById('demoStatus').textContent = 'Loading... (3 seconden)';
+      
+      setTimeout(() => {
+        this.classList.remove('btn--loading');
+        this.disabled = false;
+        document.getElementById('demoStatus').textContent = '✅ Actie voltooid!';
+      }, 3000);
+    });
+
+    // Disable toggle demo
+    let isDisabled = false;
+    document.getElementById('demoDisableBtn').addEventListener('click', function() {
+      isDisabled = !isDisabled;
+      document.getElementById('demoLoadBtn').disabled = isDisabled;
+      document.getElementById('demoStatus').textContent = isDisabled 
+        ? '🔒 Loading button is nu disabled' 
+        : '🔓 Loading button is nu enabled';
+    });
+
+    // Modal demo
+    document.getElementById('demoModalBtn').addEventListener('click', function() {
+      document.getElementById('demoModal').style.display = 'flex';
+    });
+
+    function closeModal() {
+      document.getElementById('demoModal').style.display = 'none';
+      document.getElementById('demoStatus').textContent = '🎉 Modal gesloten!';
+    }
+
+    // Close modal on overlay click
+    document.getElementById('demoModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+</body>
+</html>

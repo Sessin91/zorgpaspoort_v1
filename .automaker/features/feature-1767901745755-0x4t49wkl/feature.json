@@ -2,6 +2,6 @@
   "category": "enhancement",
   "description": "Create an interactive tutorial that walks new users through the concept of owning their competence data, how the append-only ledger works, and what it means that organizations can't delete their records. Use healthcare-specific examples.\n\n**Rationale:** The user-centric ownership model is fundamentally different from traditional HR systems. Without clear explanation, professionals may not understand the value proposition or may distrust the system, leading to low adoption.",
   "title": "Design an onboarding flow explaining data ownership",
-  "status": "backlog",
+  "status": "waiting_approval",
   "id": "feature-1767901745755-0x4t49wkl"
 }
