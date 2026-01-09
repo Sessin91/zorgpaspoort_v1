@@ -135,6 +135,19 @@ export const evidenceApi = {
   },
 };
 
+export type CompetenceStatus = 'VALID' | 'PENDING' | 'EXPIRED' | 'REVOKED';
+
+export interface CompetenceState {
+  id: string;
+  identityId: string;
+  definitionId: string;
+  status: CompetenceStatus;
+  validUntil: string | null;
+  lastEvidenceId: string | null;
+  updatedAt: string;
+  definition?: CompetenceDefinition;
+}
+
 export const competenceApi = {
   // Get competence definitions
   async getDefinitions(sector?: string): Promise<CompetenceDefinition[]> {
@@ -147,9 +160,9 @@ export const competenceApi = {
   },
 
   // Get current user's competence states
-  async getMyStates(status?: string): Promise<unknown[]> {
+  async getMyStates(status?: string): Promise<CompetenceState[]> {
     const params = status ? { status } : {};
-    const response = await apiClient.get<unknown[]>('/competences/my-states', { params });
+    const response = await apiClient.get<CompetenceState[]>('/competences/my-states', { params });
     return response.data;
   },
 };

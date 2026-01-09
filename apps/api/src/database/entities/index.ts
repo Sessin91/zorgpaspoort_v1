@@ -8,3 +8,4 @@ export * from "./competence-state.entity";
 export * from "./device-session.entity";
 export * from "./share-link.entity";
 export * from "./function-profile.entity";
+export * from "./notification.entity";

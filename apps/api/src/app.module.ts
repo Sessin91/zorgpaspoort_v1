@@ -12,6 +12,7 @@ import { CompetenceModule } from "./modules/competence/competence.module";
 import { OrganizationModule } from "./modules/organization/organization.module";
 import { ComplianceModule } from "./modules/compliance/compliance.module";
 import { AdminModule } from "./modules/admin/admin.module";
+import { NotificationModule } from "./modules/notification/notification.module";
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { AdminModule } from "./modules/admin/admin.module";
     OrganizationModule,
     ComplianceModule,
     AdminModule,
+    NotificationModule,
   ],
 })
 export class AppModule {}

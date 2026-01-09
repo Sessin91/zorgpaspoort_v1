@@ -1044,6 +1044,257 @@ textarea:focus {
   margin-top: 1.5rem;
 }
 
+/* Competence Dashboard */
+.competence-dashboard-page {
+  min-height: 100vh;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  padding: 1.25rem;
+  border-radius: 12px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e0e0e0;
+}
+
+.stat-card.stat-valid {
+  border-left: 4px solid #28a745;
+  background: linear-gradient(135deg, #d4edda 0%, white 100%);
+}
+
+.stat-card.stat-pending {
+  border-left: 4px solid #ffc107;
+  background: linear-gradient(135deg, #fff3cd 0%, white 100%);
+}
+
+.stat-card.stat-expired {
+  border-left: 4px solid #dc3545;
+  background: linear-gradient(135deg, #f8d7da 0%, white 100%);
+}
+
+.stat-card.stat-warning {
+  border-left: 4px solid #fd7e14;
+  background: linear-gradient(135deg, #ffe5d0 0%, white 100%);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+.search-group input {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  min-width: 200px;
+}
+
+.competence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.competence-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: box-shadow 0.2s;
+}
+
+.competence-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.competence-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.competence-info h4 {
+  margin: 0 0 0.25rem 0;
+  color: #333;
+}
+
+.competence-code {
+  font-size: 0.8rem;
+  color: #888;
+  font-family: monospace;
+}
+
+.competence-card-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.competence-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.competence-detail label {
+  font-size: 0.7rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.competence-detail span {
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.competence-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eee;
+}
+
+/* Expiry indicators */
+.expiry-ok {
+  color: #28a745;
+}
+
+.expiry-warning {
+  color: #fd7e14;
+  font-weight: 500;
+}
+
+.expiry-critical {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.expiry-expired {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.days-remaining {
+  font-size: 0.85rem;
+  margin-left: 0.25rem;
+}
+
+.days-remaining.expired {
+  color: #dc3545;
+}
+
+/* Notifications Page */
+.notifications-page {
+  min-height: 100vh;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.notification-item:hover {
+  background: #f8f9fa;
+}
+
+.notification-item.unread {
+  background: #f0f9ff;
+  border-left: 4px solid #0066cc;
+}
+
+.notification-item.notification-warning.unread {
+  background: #fff8e6;
+  border-left-color: #fd7e14;
+}
+
+.notification-item.notification-success.unread {
+  background: #f0fdf4;
+  border-left-color: #28a745;
+}
+
+.notification-item.notification-error.unread {
+  background: #fff5f5;
+  border-left-color: #dc3545;
+}
+
+.notification-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.25rem;
+}
+
+.notification-header h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: #333;
+}
+
+.notification-time {
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+}
+
+.notification-content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.4;
+}
+
+.notification-unread-indicator {
+  width: 8px;
+  height: 8px;
+  background: #0066cc;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+}
+
 /* Responsive */
 @media (max-width: 480px) {
   .auth-container {
