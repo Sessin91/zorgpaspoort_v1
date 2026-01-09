@@ -20,12 +20,15 @@ export function DashboardPage() {
     <div className="dashboard-page">
       <header className="dashboard-header">
         <h1>Het ZorgPaspoort</h1>
-        <div className="user-menu">
-          <span>Welcome, {user?.displayName || user?.email}</span>
+        <nav className="header-nav">
+          <button onClick={() => navigate('/profile')} className="nav-link">
+            My Profile
+          </button>
+          <span className="user-greeting">Welcome, {user?.displayName || user?.email}</span>
           <button onClick={handleLogout} className="btn btn-secondary">
             Logout
           </button>
-        </div>
+        </nav>
       </header>
 
       <main className="dashboard-content">
